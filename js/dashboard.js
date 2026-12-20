@@ -2,8 +2,8 @@
 import {
   CONFIG, isConfigured, createSupabase, showSetupNotice, createLive, groupRequests,
   el, eq, toast, debounce, setLiveIndicator, timeAgo, keepAwake, normalizeTitle, artwork,
-} from './common.js?v=5';
-import { searchSongs } from './songsearch.js?v=5';
+} from './common.js?v=6';
+import { searchSongs } from './songsearch.js?v=6';
 
 const $ = (id) => document.getElementById(id);
 
@@ -154,6 +154,7 @@ function start() {
     const g = groupRequests(state.requests);
 
     $('eventName').textContent = s.event_name || 'Perennial Live Sessions';
+    $('songListBtn').textContent = `Song list (${(state.setlist || []).length})`;
     $('openToggle').checked = !!s.requests_open;
     $('openLabel').textContent = s.requests_open ? 'Requests open' : 'Requests paused';
 
@@ -201,7 +202,7 @@ function start() {
           btn('▶ Play now', () => setStatus(r, 'playing'), r),
           btn('Skip', () => setStatus(r, 'skipped'), r, 'btn-danger'),
         ], { showAge: true }))
-      : [el('li', { class: 'empty' }, g.pending.length ? 'No requests match this filter.' : 'No requests yet. Put the QR code on the tables!')]));
+      : [el('li', { class: 'empty' }, g.pending.length ? 'No requests match this filter.' : `No requests yet. When guests request songs, they appear here. (Your song list${(state.setlist || []).length ? ` has ${(state.setlist || []).length} song${(state.setlist || []).length === 1 ? '' : 's'}` : ' is empty'}: open it with the “Song list” button.)`)]));
 
     // Played / skipped
     $('playedSummary').textContent = `Played (${g.played.length})`;
