@@ -12,9 +12,11 @@ if (!isConfigured()) {
   const url = publicUrl();
   $('qr').replaceChildren(qrSvg(url));
   $('url').textContent = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  $('venueName').textContent = CONFIG.CLIENT.name;
+  const site = (CONFIG.AGENCY.website || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
   $('foot').replaceChildren(
     agencyCredit({ compact: true }),
-    el('span', {}, `Live at ${CONFIG.CLIENT.name}`),
+    el('span', {}, `A ${CONFIG.AGENCY.name} experience${site ? ` · ${site}` : ''}`),
   );
   $('fsBtn').addEventListener('click', () => document.documentElement.requestFullscreen && document.documentElement.requestFullscreen());
   keepAwake();
@@ -28,17 +30,17 @@ if (!isConfigured()) {
 function render(state) {
   const s = state.settings || {};
   const g = groupRequests(state.requests);
-  $('eventName').textContent = s.event_name || 'Ichi Live Sessions';
+  $('eventName').textContent = s.event_name || 'Perennial Live Sessions';
   $('artist').textContent = s.artist_name ? `Live tonight: ${s.artist_name}` : '';
 
   const now = g.playing[0];
   const box = $('now');
   box.classList.toggle('idle', !now);
-  box.replaceChildren(
+  box.replaceChildren(...[
     el('p', { class: 'label' }, now ? eq() : null, 'Now playing'),
     el('div', { class: 't' }, now ? now.title : 'Starting soon'),
     now && now.artist ? el('div', { class: 'a' }, now.artist) : null,
-  );
+  ].filter(Boolean));
 
   $('upNext').replaceChildren(...rows(g.approved.slice(0, 3), 'Vote for your favourite and it could be next'));
   $('top').replaceChildren(...rows(g.pending.slice(0, 5), state.requests.size ? 'Scan the code to request the next one!' : 'No requests yet. Scan the code!'));

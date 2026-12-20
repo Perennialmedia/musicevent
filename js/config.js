@@ -21,14 +21,14 @@ export const CONFIG = {
   // Country store to search: 'IN' gives the best Bollywood / Indian results.
   SEARCH_COUNTRY: 'IN',
 
-  // Client
+  // Tonight's venue (shown as "Live at …")
   CLIENT: {
     name: 'Ichi Coffee Co.',
     instagram: '', // e.g. 'https://www.instagram.com/ichicoffee/' (leave empty to hide)
     website: '',
   },
 
-  // Agency credit shown on the guest page, stage screen and poster
+  // Perennial Media: the host and maker of this portal
   AGENCY: {
     name: 'Perennial Media',
     services: ['Content creation', 'Social media', 'Performance marketing', 'Web development'],

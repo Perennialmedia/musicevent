@@ -1,6 +1,6 @@
-# Ichi Live: song requests
+# Perennial Live Sessions: song requests
 
-A live song-request system for **Ichi Coffee Co.** music nights, built by **Perennial Media**.
+A live song-request portal **designed, built and run by Perennial Media**. Perennial Media hosts live music nights at partner venues; the first venue is **Ichi Coffee Co.**
 
 Guests scan a QR code, search for a song and request it, or vote for songs others have already requested. The manager sees the requests ranked by votes, checks whether the singer knows each song, and decides what plays next. Every open screen updates live.
 
@@ -10,8 +10,8 @@ It runs **free**: the pages are hosted on **GitHub Pages** and the data lives on
 
 | Page | Who uses it | What it does |
 |---|---|---|
-| `index.html` | Guests (from the QR code) | Search songs, request, vote, see *Now playing* / *Up next* / *Most requested* |
-| `dashboard.html` | Manager (password) | Ranked requests, **Singer knows it** / **Play now** / **Skip**, open/close requests, setlist, settings, reset |
+| `index.html` | Guests (from the QR code) | Search songs, browse the song list, request, vote, see *Now playing* / *Up next* / *Most requested* |
+| `dashboard.html` | Manager (password) | Ranked requests, **Singer knows it** / **Play now** / **Skip**, open/close requests, **Song list** pop-up, settings, reset |
 | `stage.html` | TV or projector at the venue | Big *Now playing*, *Up next*, top requests and a large QR code |
 | `poster.html` | Print it | A5 table card with the QR code (dark or ink-saver version) |
 
@@ -25,8 +25,11 @@ Guest phones ──(request / vote)──▶ Supabase database ──(live updat
 
 * **One vote per phone per song.** Each phone gets a random ID stored on it. Requesting a song someone already asked for counts as a vote.
 * **Duplicates merge.** "Tum Hi Ho", "TUM HI HO!" and `Tum Hi Ho (From "Aashiqui 2")` are the same song.
-* **Request limit.** Each phone can add up to 5 *new* songs (you can change this in Settings). Voting is unlimited.
-* **Setlist.** Songs the singer knows show first in search with an **On setlist** tag. Other requests are tagged **Ask the singer** on the dashboard. When you press **Singer knows it**, the song is added to the setlist automatically.
+* **One new request per minute.** Each phone can add one new song, then waits 60 seconds before adding another. A countdown shows on the phone. Voting is never limited. (Change the seconds, or set an optional total cap, in **Settings**.)
+* **Song list.** The dashboard's **Song list** button opens a pop-up where the manager adds songs the singer can play: search and tap **+ Add**, type one in, or paste many at once. Two switches:
+  * **Show the song list to guests:** guests get a **Browse the song list** button and see these songs first in search.
+  * **Guests can only request songs from this list:** hides the general song search, for a fixed repertoire.
+* Requests not on the song list are tagged **Ask the singer** on the dashboard. When you press **Singer knows it**, the song is added to the song list automatically.
 * **Statuses:** pending → *Up next* (approved) → *Now playing* → *Played*, or *Skipped*. Guests who request a skipped song see "Not tonight".
 * **Reliable for long events.** If a phone or the dashboard loses connection, it shows *Reconnecting…*, checks for updates every 5 seconds, and catches up as soon as it is back online.
 
@@ -62,9 +65,13 @@ Already done in [`js/config.js`](js/config.js) for project `iqcjxcnjbqzdjslaefrh
 
 ### 6. Prepare the event
 1. Open `…/dashboard.html` and type the manager password. This is the manager's link; guests never see it.
-2. **Settings:** set the event name and the singer's name, and paste the singer's songs into **Singer's setlist**, one per line as `Title - Artist`.
-3. Open `…/poster.html`, press **Print**, and put the cards on the tables.
-4. On the TV or projector, open `…/stage.html` and click **Full screen**.
+2. **Settings:** set the event name and the singer's name.
+3. **Song list:** add the singer's songs (search and **+ Add**, or paste one per line as `Title - Artist`), and choose the two switches.
+4. Open `…/poster.html`, press **Print**, and put the cards on the tables.
+5. On the TV or projector, open `…/stage.html` and click **Full screen**.
+
+### Updating to a new version
+When the site is updated, run [`supabase/schema.sql`](supabase/schema.sql) again in the Supabase **SQL Editor** (paste all, **Run**). It upgrades the database in place and keeps your requests, song list and settings.
 
 ---
 
@@ -105,7 +112,7 @@ Votes are limited to one per phone per song. Someone who deliberately clears the
 ## Files
 ```
 index.html, dashboard.html, stage.html, poster.html   the four pages
-css/app.css            shared dark theme (Perennial Media "Darkroom" palette + Ichi accents)
+css/app.css            shared dark theme (Perennial Media "Darkroom" palette)
 js/config.js           ← your settings (Supabase keys, links)
 js/common.js           live data, helpers, QR code
 js/crowd.js            guest page
@@ -115,7 +122,7 @@ js/songsearch.js       iTunes search
 supabase/schema.sql    database tables, rules and functions (run once)
 vendor/                supabase-js and qrcode-generator (bundled so nothing depends on a CDN on the night)
 fonts/                 Big Shoulders Display + Hanken Grotesk (SIL Open Font License)
-assets/                Ichi Coffee Co. and Perennial Media logos
+assets/                Perennial Media logos, favicon and share image; Ichi Coffee Co. mark (venue)
 ```
 
 ---

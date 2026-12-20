@@ -1,8 +1,9 @@
 // Manager dashboard: see ranked requests, decide what the singer plays next.
 import {
   CONFIG, isConfigured, createSupabase, showSetupNotice, createLive, groupRequests,
-  el, eq, toast, debounce, setLiveIndicator, timeAgo, keepAwake, normalizeTitle,
+  el, eq, toast, debounce, setLiveIndicator, timeAgo, keepAwake, normalizeTitle, artwork,
 } from './common.js';
+import { searchSongs } from './songsearch.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -75,6 +76,7 @@ function start() {
   function showDashboard() {
     $('loginView').hidden = true;
     $('dashView').hidden = false;
+    $('venueName').textContent = CONFIG.CLIENT.name;
     keepAwake();
     live = createLive(sb, {
       withSetlist: true,
@@ -151,7 +153,7 @@ function start() {
     const s = state.settings || {};
     const g = groupRequests(state.requests);
 
-    $('eventName').textContent = s.event_name || 'Ichi Live Sessions';
+    $('eventName').textContent = s.event_name || 'Perennial Live Sessions';
     $('openToggle').checked = !!s.requests_open;
     $('openLabel').textContent = s.requests_open ? 'Requests open' : 'Requests paused';
 
@@ -160,7 +162,7 @@ function start() {
     const box = $('now');
     box.classList.toggle('idle', !now);
     if (now) {
-      box.replaceChildren(
+      box.replaceChildren(...[
         el('p', { class: 'label' }, eq(), 'Now playing'),
         el('div', { class: 't' }, now.title),
         now.artist ? el('div', { class: 'a' }, now.artist) : null,
@@ -168,7 +170,7 @@ function start() {
           el('button', { class: 'btn btn-primary', type: 'button', disabled: busy.has(now.id), onclick: () => setStatus(now, 'played', 'Marked as played') }, '✓ Done, mark played'),
           g.approved[0] ? el('button', { class: 'btn', type: 'button', onclick: () => setStatus(g.approved[0], 'playing') }, `▶ Next: ${g.approved[0].title}`) : null,
           el('button', { class: 'btn btn-ghost', type: 'button', onclick: () => setStatus(now, 'approved') }, 'Back to Up next')),
-      );
+      ].filter(Boolean));
     } else {
       box.replaceChildren(
         el('p', { class: 'label' }, 'Now playing'),
@@ -212,7 +214,7 @@ function start() {
       btn('Delete', () => removeRequest(r), r, 'btn-danger'),
     ])));
 
-    if (!$('drawer').hidden) renderSetlist(state);
+    if ($('songListDialog').open) renderSetlist(state);
     for (const r of state.requests.values()) lastVotes.set(r.id, r.votes);
   }
 
@@ -225,7 +227,7 @@ function start() {
         r.artist ? el('div', { class: 'artist' }, r.artist) : null,
         el('div', { class: 'meta' },
           r.on_setlist
-            ? el('span', { class: 'badge badge-setlist' }, 'On setlist')
+            ? el('span', { class: 'badge badge-setlist' }, 'On song list')
             : r.source === 'manager' ? null
             : el('span', { class: 'badge badge-ask', title: 'Not on the setlist: check the singer knows it' }, 'Ask the singer'),
           r.source === 'manager' ? el('span', { class: 'badge' }, 'Added by you') : null,
@@ -246,9 +248,9 @@ function start() {
     const s = live.state.settings || {};
     $('sEvent').value = s.event_name || '';
     $('sArtist').value = s.artist_name || '';
-    $('sMax').value = s.max_requests_per_guest || 5;
+    $('sMax').value = s.max_requests_per_guest ?? 0;
+    $('sCooldown').value = s.request_cooldown_seconds ?? 60;
     $('drawer').hidden = false; $('drawerBg').hidden = false;
-    renderSetlist(live.state);
   }
   function closeDrawer() { $('drawer').hidden = true; $('drawerBg').hidden = true; }
   $('settingsBtn').addEventListener('click', openDrawer);
@@ -259,9 +261,10 @@ function start() {
   $('settingsForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const patch = {
-      event_name: $('sEvent').value.trim() || 'Ichi Live Sessions',
+      event_name: $('sEvent').value.trim() || 'Perennial Live Sessions',
       artist_name: $('sArtist').value.trim(),
-      max_requests_per_guest: Math.min(50, Math.max(1, parseInt($('sMax').value, 10) || 5)),
+      max_requests_per_guest: Math.min(100, Math.max(0, parseInt($('sMax').value, 10) || 0)),
+      request_cooldown_seconds: Math.min(3600, Math.max(0, parseInt($('sCooldown').value, 10) || 0)),
       updated_at: new Date().toISOString(),
     };
     const { error } = await sb.from('event_settings').update(patch).eq('id', 1);
@@ -294,15 +297,96 @@ function start() {
     const { error } = await sb.from('setlist').upsert(rows, { onConflict: 'song_key', ignoreDuplicates: true });
     if (error) return toast(error.message, { error: true });
     $('setlistText').value = '';
-    toast(`${rows.length} song${rows.length === 1 ? '' : 's'} added to the setlist`);
+    toast(`${rows.length} song${rows.length === 1 ? '' : 's'} added to the song list`);
     live.refresh();
   });
 
   $('setlistFilter').addEventListener('input', () => renderSetlist(live.state));
 
+  // ------------------------------------------------------------------
+  // Song list pop-up
+  // ------------------------------------------------------------------
+  const slDialog = $('songListDialog');
+  let slSearch = { term: '', results: [], loading: false, controller: null };
+
+  $('songListBtn').addEventListener('click', () => {
+    closeDrawer();
+    slDialog.showModal();
+    renderSetlist(live.state);
+    $('slSearch').focus();
+  });
+  $('closeSongList').addEventListener('click', () => slDialog.close());
+  slDialog.addEventListener('click', (e) => { if (e.target === slDialog) slDialog.close(); });
+
+  async function saveSettings(patch, okMsg) {
+    const { error } = await sb.from('event_settings').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', 1);
+    if (error) { toast(error.message, { error: true }); renderSetlist(live.state); return false; }
+    live.state.settings = { ...live.state.settings, ...patch };
+    renderSetlist(live.state);
+    if (okMsg) toast(okMsg);
+    return true;
+  }
+  $('slShow').addEventListener('change', (e) => saveSettings({ show_setlist: e.target.checked },
+    e.target.checked ? 'Guests can now browse the song list' : 'Song list hidden from guests'));
+  $('slOnly').addEventListener('change', (e) => saveSettings(
+    e.target.checked ? { setlist_only: true, show_setlist: true } : { setlist_only: false },
+    e.target.checked ? 'Guests can now only request songs from the list' : 'Guests can request any song again'));
+
+  async function addToSetlist(title, artist) {
+    const { error } = await sb.from('setlist').upsert({ title, artist: artist || null }, { onConflict: 'song_key', ignoreDuplicates: true });
+    if (error) { toast(error.message, { error: true }); return false; }
+    toast(`“${title}” added to the song list`);
+    const { data } = await sb.from('setlist').select('*').order('title').limit(5000);
+    if (data) { live.state.setlist = data; render(live.state); renderSetlist(live.state); }
+    return true;
+  }
+
+  const runSlSearch = debounce(async (term) => {
+    if (slSearch.controller) slSearch.controller.abort();
+    if (term.length < 2) { slSearch.results = []; slSearch.loading = false; renderSetlist(live.state); return; }
+    const controller = new AbortController();
+    slSearch.controller = controller;
+    slSearch.loading = true; renderSetlist(live.state);
+    try {
+      const results = await searchSongs(term, { limit: 10, signal: controller.signal });
+      if (controller.signal.aborted) return;
+      slSearch.results = results;
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+      slSearch.results = [];
+    }
+    slSearch.loading = false;
+    renderSetlist(live.state);
+  }, 400);
+  $('slSearch').addEventListener('input', (e) => { slSearch.term = e.target.value.trim(); runSlSearch(slSearch.term); });
+
+  $('slManual').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = $('slTitle2').value.trim();
+    if (!title) return;
+    if (await addToSetlist(title, $('slArtist2').value.trim())) { $('slTitle2').value = ''; $('slArtist2').value = ''; }
+  });
+
   function renderSetlist(state) {
     const all = state.setlist || [];
+    const st = state.settings || {};
+    $('slShow').checked = !!(st.show_setlist || st.setlist_only);
+    $('slShow').disabled = !!st.setlist_only;
+    $('slOnly').checked = !!st.setlist_only;
+    $('slTitle').textContent = `Song list (${all.length})`;
     $('setlistCount').textContent = `(${all.length})`;
+
+    // Search results to add
+    const onList = new Set(all.map((x) => normalizeTitle(x.title)));
+    $('slResults').replaceChildren(...(slSearch.loading
+      ? [el('li', { class: 'muted small' }, el('span', { class: 'spinner' }), '  Searching…')]
+      : slSearch.results.map((x) => el('li', { class: 'song no-rank' },
+          artwork(x.artwork),
+          el('div', { class: 'song-text' }, el('div', { class: 'song-title' }, x.title), el('div', { class: 'song-artist' }, x.artist)),
+          onList.has(x.key)
+            ? el('span', { class: 'badge badge-setlist' }, 'On the list')
+            : el('button', { class: 'btn btn-sm btn-ok', type: 'button', onclick: () => addToSetlist(x.title, x.artist) }, '+ Add')))));
+
     const f = normalizeTitle($('setlistFilter').value);
     const items = f ? all.filter((x) => normalizeTitle(`${x.title} ${x.artist || ''}`).includes(f)) : all;
     $('setlistItems').replaceChildren(...(items.length
@@ -315,9 +399,10 @@ function start() {
               if (error) return toast(error.message, { error: true });
               state.setlist = state.setlist.filter((y) => y.id !== x.id);
               renderSetlist(state);
+              render(state);
             },
           }, 'Remove')))
-      : [el('li', { class: 'muted' }, all.length ? 'No matches.' : 'No songs yet. Paste the singer’s list above.')]));
+      : [el('li', { class: 'muted' }, all.length ? 'No matches.' : 'No songs yet. Search above to add songs, or paste a list.')]));
   }
 
   $('resetBtn').addEventListener('click', async () => {

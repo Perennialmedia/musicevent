@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Request a song · Ichi Coffee Co. Live</title>
-  <meta name="description" content="Live music at Ichi Coffee Co. Request a song and vote for what plays next.">
+  <title>Request a song · Perennial Live Sessions</title>
+  <meta name="description" content="Perennial Media presents a live music night at Ichi Coffee Co. Request a song and vote for what plays next.">
   <meta name="theme-color" content="#14171B">
-  <meta property="og:title" content="Ichi Coffee Co. Live: request a song">
-  <meta property="og:description" content="Pick what the singer plays next. Request a song or vote for one.">
-  <meta property="og:image" content="assets/ichi-logo.png">
-  <link rel="icon" href="assets/favicon.png">
-  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <meta property="og:title" content="Perennial Live Sessions: request a song">
+  <meta property="og:description" content="A Perennial Media experience, live at Ichi Coffee Co. Pick what the singer plays next.">
+  <meta property="og:image" content="assets/pm-share.png">
+  <link rel="icon" href="assets/pm-favicon.png">
+  <link rel="apple-touch-icon" href="assets/pm-favicon.png">
   <link rel="preload" href="fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/app.css">
@@ -18,15 +18,26 @@
     /* Mobile first: one column */
     .page { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 16px; }
     .topbar { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; }
-    .hero { text-align: center; padding-bottom: 8px; }
-    .hero-logo { width: 116px; height: auto; margin: 14px auto 18px; }
-    .hero h1 { font-size: clamp(40px, 12vw, 64px); }
-    .hero .artist { margin: 10px 0 0; font-size: 17px; }
+
+    .hero { text-align: center; padding: 18px 0 4px; }
+    .hero .pm-logo { width: 84px; height: auto; margin: 0 auto 14px; }
+    .hero .presents { color: var(--fog); }
+    .hero .presents b { color: var(--paper); font-weight: 600; }
+    .hero h1 { font-size: clamp(42px, 12.5vw, 66px); margin-top: 8px; }
+    .venue {
+      display: inline-flex; align-items: center; gap: 10px;
+      margin-top: 16px; padding: 6px 14px 6px 8px;
+      border: 1px solid var(--slate); border-radius: 999px; background: var(--panel);
+      font-size: 14px; color: var(--fog);
+    }
+    .venue img { width: 26px; height: auto; }
+    .venue b { color: var(--paper); font-weight: 600; }
+    .hero .artist { margin: 12px 0 0; font-size: 17px; }
     .hero .artist b { color: var(--paper); font-weight: 600; }
 
-    .now { padding: 16px; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: center; border-color: rgba(226, 184, 136, .55); background: linear-gradient(135deg, #2A2620 0%, var(--panel) 70%); }
+    .now { padding: 16px; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: center; }
     .now .art { width: 64px; height: 64px; border-radius: 10px; }
-    .now .label { color: var(--ichi-tan); display: flex; align-items: center; gap: 8px; }
+    .now .label { display: flex; align-items: center; gap: 8px; }
     .now .t { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 28px; line-height: 1; margin: 6px 0 2px; overflow-wrap: anywhere; }
 
     .request-box h2 { font-size: 34px; }
@@ -34,16 +45,24 @@
     .search .input { padding-left: 46px; padding-right: 44px; }
     .search .icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--fog); width: 20px; height: 20px; pointer-events: none; }
     .search .clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; background: transparent; color: var(--fog); font-size: 22px; cursor: pointer; border-radius: 50%; }
+    .cooldown { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--panel); border: 1px solid var(--slate); font-size: 14px; color: var(--fog); }
+    .cooldown b { color: var(--paper); font-variant-numeric: tabular-nums; }
+    .browse { margin-top: 12px; }
     .results { margin-top: 12px; display: grid; gap: 14px; }
     .results .group-label { margin: 2px 4px 6px; }
     .result-action { min-width: 96px; }
     .custom { display: grid; gap: 10px; padding: 14px; border: 1px dashed var(--slate); border-radius: var(--radius); }
     .custom p { margin: 0; }
 
-    .agency { padding: 18px; }
-    footer.site { margin: 40px 0 28px; display: grid; gap: 16px; }
-    .client-line { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--fog); font-size: 14px; text-align: center; flex-wrap: wrap; }
-    .filter { margin-bottom: 10px; min-height: 44px; font-size: 16px; }
+    footer.site { margin: 40px 0 28px; display: grid; gap: 14px; }
+    .about { padding: 20px; }
+    .about .credit img { height: 40px; }
+    .about .who { font-size: 26px; }
+    .host { display: flex; align-items: center; gap: 14px; padding: 14px 18px; }
+    .host img { width: 40px; height: auto; flex: none; }
+    .host p { margin: 0; }
+    .fineprint { text-align: center; color: var(--fog); font-size: 13px; margin: 4px 0 0; }
+    .filter { margin-bottom: 12px; min-height: 48px; font-size: 16px; }
     .more { margin-top: 10px; }
 
     /* Tablet: a little wider */
@@ -55,8 +74,8 @@
     @media (min-width: 1024px) {
       body {
         background:
-          radial-gradient(900px 600px at 0% 0%, rgba(226, 184, 136, .07), transparent 60%),
-          radial-gradient(800px 600px at 100% 100%, rgba(77, 118, 118, .10), transparent 60%),
+          radial-gradient(900px 640px at 0% 0%, rgba(212, 95, 58, .07), transparent 60%),
+          radial-gradient(800px 600px at 100% 100%, rgba(167, 179, 191, .06), transparent 60%),
           var(--darkroom);
         background-attachment: fixed;
       }
@@ -75,14 +94,14 @@
         scrollbar-width: thin; scrollbar-color: var(--slate) transparent;
       }
       .topbar { padding-top: 28px; }
-      .hero-logo { width: 140px; margin-top: 18px; }
+      .hero .pm-logo { width: 96px; }
       .hero h1 { font-size: 64px; }
       .content { padding-top: 76px; min-width: 0; }
       .content > .section:first-of-type { margin-top: 0; }
       .section-head h2 { font-size: 34px; }
       .song { padding: 12px 14px 12px 16px; }
       .song-title { font-size: 17px; }
-      footer.site { grid-template-columns: 1fr; margin-top: 48px; }
+      footer.site { margin-top: 48px; }
     }
     @media (min-width: 1500px) {
       .page { max-width: 1440px; grid-template-columns: 480px minmax(0, 1fr); }
@@ -98,24 +117,27 @@
       </div>
 
       <header class="hero">
-        <img class="hero-logo" src="assets/ichi-logo.webp" alt="Ichi Coffee Co." width="600" height="737">
-        <p class="label">Live music night</p>
-        <h1 class="display" id="eventName">Ichi Live Sessions</h1>
+        <img class="pm-logo" src="assets/pm-logo.svg" alt="Perennial Media" width="489" height="345">
+        <p class="label presents"><b>Perennial Media</b> presents</p>
+        <h1 class="display" id="eventName">Perennial Live Sessions</h1>
+        <div class="venue"><img src="assets/ichi-mark.png" alt="" width="256" height="303"><span>Live at <b id="venueName">Ichi Coffee Co.</b></span></div>
         <p class="artist muted" id="artistLine" hidden></p>
       </header>
 
       <div id="closedBanner" class="banner section" hidden>Requests are paused right now. You can still see what’s coming up.</div>
 
-      <section id="nowPlaying" class="now card section" hidden aria-live="polite"></section>
+      <section id="nowPlaying" class="now now-card card section" hidden aria-live="polite"></section>
 
       <section class="section request-box" id="requestBox">
         <h2 class="display">Request a song</h2>
-        <p class="muted" style="margin:6px 0 0">Search for a song. If someone already asked for it, your request counts as a vote. The most-voted songs go to the singer first.</p>
+        <p class="muted" style="margin:6px 0 0" id="requestHelp">Search for a song. If someone already asked for it, your request counts as a vote. The most-voted songs go to the singer first.</p>
         <div class="search">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24-1.4 1.4-4.24-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>
           <input id="q" class="input" type="search" placeholder="Song or artist…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Search for a song">
           <button class="clear" id="clearQ" type="button" aria-label="Clear search" hidden>×</button>
         </div>
+        <p class="cooldown" id="cooldown" hidden aria-live="polite"></p>
+        <button class="btn btn-block browse" id="browseBtn" type="button" hidden>Browse the song list</button>
         <div class="results" id="results" aria-live="polite"></div>
       </section>
     </aside>
@@ -132,16 +154,6 @@
         <button class="btn btn-sm more" id="showAll" type="button" hidden>Show all</button>
       </section>
 
-      <section class="section" id="setlistSec" hidden>
-        <details class="fold">
-          <summary id="setlistSummary">Songs the singer knows</summary>
-          <div class="fold-body">
-            <input class="input filter" id="setlistFilter" type="search" placeholder="Filter…" aria-label="Filter the singer’s songs">
-            <ul class="list" id="setlist"></ul>
-          </div>
-        </details>
-      </section>
-
       <section class="section" id="playedSec" hidden>
         <details class="fold">
           <summary id="playedSummary">Played tonight</summary>
@@ -152,6 +164,21 @@
       <footer class="site" id="footer"></footer>
     </main>
   </div>
+
+  <!-- Song list pop-up -->
+  <dialog class="sheet" id="songListDialog" aria-labelledby="songListTitle">
+    <div class="sheet-head">
+      <div>
+        <p class="label" id="songListSub">Songs the singer knows</p>
+        <h2 class="display" id="songListTitle">Song list</h2>
+      </div>
+      <button class="btn btn-sm" type="button" id="closeSongList">Close</button>
+    </div>
+    <div class="sheet-body">
+      <input class="input filter" id="setlistFilter" type="search" placeholder="Filter by song or artist…" aria-label="Filter the song list">
+      <ul class="list" id="setlist"></ul>
+    </div>
+  </dialog>
 
   <script src="vendor/supabase.js"></script>
   <script type="module" src="js/crowd.js"></script>

@@ -34,13 +34,39 @@ $$;
 -- One row of event settings, edited from the manager dashboard
 create table if not exists public.event_settings (
   id                     int primary key default 1 check (id = 1),
-  event_name             text not null default 'Ichi Live Sessions',
-  artist_name            text not null default '',
-  requests_open          boolean not null default true,
-  max_requests_per_guest int not null default 5 check (max_requests_per_guest between 1 and 50),
-  updated_at             timestamptz not null default now()
+  event_name               text not null default 'Perennial Live Sessions',
+  artist_name              text not null default '',
+  requests_open            boolean not null default true,
+  max_requests_per_guest   int not null default 0,     -- 0 = no total limit
+  request_cooldown_seconds int not null default 60,    -- one new request per guest per N seconds
+  show_setlist             boolean not null default true,  -- guests can browse the song list
+  setlist_only             boolean not null default false, -- guests may only request songs from the list
+  updated_at               timestamptz not null default now()
 );
 insert into public.event_settings (id) values (1) on conflict (id) do nothing;
+
+alter table public.event_settings drop constraint if exists event_settings_max_requests_per_guest_check;
+alter table public.event_settings add constraint event_settings_max_requests_per_guest_check
+  check (max_requests_per_guest between 0 and 100);
+
+-- Upgrade databases created with the first version of this file (runs once)
+do $$
+begin
+  if not exists (select 1 from information_schema.columns
+                  where table_schema = 'public' and table_name = 'event_settings'
+                    and column_name = 'request_cooldown_seconds') then
+    alter table public.event_settings add column request_cooldown_seconds int not null default 60;
+    update public.event_settings set max_requests_per_guest = 0 where max_requests_per_guest = 5;
+    update public.event_settings set event_name = 'Perennial Live Sessions' where event_name = 'Ichi Live Sessions';
+  end if;
+end $$;
+alter table public.event_settings add column if not exists show_setlist boolean not null default true;
+alter table public.event_settings add column if not exists setlist_only boolean not null default false;
+alter table public.event_settings alter column event_name set default 'Perennial Live Sessions';
+alter table public.event_settings alter column max_requests_per_guest set default 0;
+alter table public.event_settings drop constraint if exists event_settings_request_cooldown_seconds_check;
+alter table public.event_settings add constraint event_settings_request_cooldown_seconds_check
+  check (request_cooldown_seconds between 0 and 3600);
 
 -- Songs the singer knows (loaded by the manager before the event)
 create table if not exists public.setlist (
@@ -164,7 +190,10 @@ revoke all on function public._recount(uuid) from public, anon, authenticated;
 
 -- Request a song (or vote for it if someone already requested it)
 -- Returns {"result": "...", "request": {...}}
---   result = added | voted | already_voted | playing | played | skipped | closed | limit | invalid
+--   result = added | voted | already_voted | playing | played | skipped | closed
+--            | cooldown (+ "wait" seconds) | limit | not_on_list | invalid
+-- A guest can add one NEW song every request_cooldown_seconds. Asking for a
+-- song that is already on the list counts as a vote and is never limited.
 create or replace function public.request_song(
   p_guest   uuid,
   p_title   text,
@@ -186,6 +215,8 @@ declare
   v_key      text;
   v_req      requests;
   v_count    int;
+  v_last     timestamptz;
+  v_wait     int;
   v_inserted int;
 begin
   if p_guest is null or char_length(v_title) < 1 then
@@ -198,6 +229,9 @@ begin
   end if;
 
   v_key := normalize_song(v_title);
+
+  -- One request at a time per guest (stops double taps slipping past the cooldown)
+  perform pg_advisory_xact_lock(hashtext('guest:' || p_guest::text));
 
   for attempt in 1..2 loop
     select * into v_req from requests where song_key = v_key for update;
@@ -217,9 +251,21 @@ begin
       return json_build_object('result', 'voted', 'request', row_to_json(v_req));
     end if;
 
-    -- A new song: check this guest's request limit
-    select count(*) into v_count from votes where guest_id = p_guest and is_request;
-    if v_count >= v_settings.max_requests_per_guest then
+    -- A new song. Only songs from the list, if the manager chose that
+    if v_settings.setlist_only and not exists (select 1 from setlist s where s.song_key = v_key) then
+      return json_build_object('result', 'not_on_list');
+    end if;
+
+    -- One new request per guest every request_cooldown_seconds
+    select max(created_at), count(*) into v_last, v_count
+      from votes where guest_id = p_guest and is_request;
+    v_wait := ceil(extract(epoch from (v_last + make_interval(secs => v_settings.request_cooldown_seconds) - now())))::int;
+    if v_last is not null and v_wait > 0 then
+      return json_build_object('result', 'cooldown', 'wait', v_wait);
+    end if;
+
+    -- Optional total limit per guest (0 = no limit)
+    if v_settings.max_requests_per_guest > 0 and v_count >= v_settings.max_requests_per_guest then
       return json_build_object('result', 'limit', 'limit', v_settings.max_requests_per_guest);
     end if;
 
@@ -232,7 +278,8 @@ begin
       insert into votes (request_id, guest_id, is_request) values (v_req.id, p_guest, true);
       perform _recount(v_req.id);
       select * into v_req from requests where id = v_req.id;
-      return json_build_object('result', 'added', 'request', row_to_json(v_req));
+      return json_build_object('result', 'added', 'request', row_to_json(v_req),
+                               'wait', v_settings.request_cooldown_seconds);
     end if;
     -- Someone else added the same song at the same moment: loop and vote instead
   end loop;
@@ -295,6 +342,23 @@ begin
   return json_build_object('result', case when v_deleted > 0 then 'unvoted' else 'invalid' end,
                            'request', row_to_json(v_req));
 end;
+$$;
+
+-- Seconds until this guest may add another new song (0 = now)
+create or replace function public.guest_status(p_guest uuid)
+returns json
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select json_build_object(
+    'wait', greatest(0, coalesce(ceil(extract(epoch from (
+              max(v.created_at) + make_interval(secs => (select request_cooldown_seconds from event_settings where id = 1)) - now()
+            )))::int, 0)),
+    'requests', count(*)
+  )
+  from votes v where v.guest_id = p_guest and v.is_request;
 $$;
 
 -- Which songs has this guest voted for / requested?
@@ -393,7 +457,10 @@ create policy "manage settings" on public.event_settings for update to authentic
 
 drop policy if exists "read setlist"   on public.setlist;
 drop policy if exists "manage setlist" on public.setlist;
-create policy "read setlist"   on public.setlist for select using (true);
+create policy "read setlist"   on public.setlist for select using (
+  public.is_manager()
+  or exists (select 1 from public.event_settings e where e.id = 1 and (e.show_setlist or e.setlist_only))
+);
 create policy "manage setlist" on public.setlist for all to authenticated
   using (public.is_manager()) with check (public.is_manager());
 
@@ -414,6 +481,7 @@ grant execute on function public.request_song(uuid, text, text, text, text) to a
 grant execute on function public.vote(uuid, uuid)                          to anon, authenticated;
 grant execute on function public.unvote(uuid, uuid)                        to anon, authenticated;
 grant execute on function public.my_votes(uuid)                            to anon, authenticated;
+grant execute on function public.guest_status(uuid)                        to anon, authenticated;
 grant execute on function public.am_i_manager()                            to anon, authenticated;
 grant execute on function public.set_request_status(uuid, text)            to authenticated;
 grant execute on function public.event_stats()                             to authenticated;

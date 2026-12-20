@@ -278,14 +278,16 @@ export function setLiveIndicator(node, state) {
   node.querySelector('.txt').textContent = state === 'live' ? 'Live' : state === 'offline' ? 'Reconnecting…' : 'Connecting…';
 }
 
-let toastBox;
 export function toast(message, { error = false, ms = 3200 } = {}) {
-  if (!toastBox) {
-    toastBox = el('div', { class: 'toasts', role: 'status', 'aria-live': 'polite' });
-    document.body.append(toastBox);
+  // Show above an open pop-up (dialogs sit on top of everything else)
+  const host = document.querySelector('dialog[open]') || document.body;
+  let box = [...host.children].find((c) => c.classList && c.classList.contains('toasts'));
+  if (!box) {
+    box = el('div', { class: 'toasts', role: 'status', 'aria-live': 'polite' });
+    host.append(box);
   }
   const t = el('div', { class: 'toast' + (error ? ' error' : '') }, message);
-  toastBox.append(t);
+  box.append(t);
   setTimeout(() => t.remove(), ms);
 }
 
@@ -346,7 +348,7 @@ export function agencyCredit({ compact = false } = {}) {
   const logo = el('img', { src: 'assets/pm-logo.svg', alt: '', width: 48, height: 34 });
   if (compact) {
     return el('div', { class: 'credit' }, logo,
-      el('div', {}, el('p', { class: 'label' }, 'Experience by'), el('div', { class: 'who' }, A.name)));
+      el('div', {}, el('p', { class: 'label' }, 'Presented by'), el('div', { class: 'who' }, A.name)));
   }
   return el('div', { class: 'agency card' },
     el('p', { class: 'label' }, 'Tonight\u2019s experience is crafted by'),

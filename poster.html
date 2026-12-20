@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>QR table card · Ichi Live</title>
+  <title>QR table card · Perennial Live Sessions</title>
   <meta name="robots" content="noindex">
-  <link rel="icon" href="assets/favicon.png">
+  <link rel="icon" href="assets/pm-favicon.png">
   <link rel="stylesheet" href="css/app.css">
   <style>
     @page { size: A5 portrait; margin: 0; }
@@ -19,8 +19,10 @@
       -webkit-print-color-adjust: exact; print-color-adjust: exact;
     }
     .sheet.light { --bg: #FFFFFF; --fg: #14171B; --sub: #4A5662; --line: #D9D4CC; --accent: #A3432A; }
-    .sheet .logo { width: 34mm; margin: 0 auto; }
-    .sheet .label { color: var(--sub); margin-top: 6mm; }
+    .sheet .logo { width: 26mm; margin: 0 auto; }
+    .sheet .label { color: var(--sub); margin-top: 5mm; }
+    .sheet .label b { color: var(--fg); }
+    .sheet .event { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 6mm; letter-spacing: .02em; margin-top: 2mm; color: var(--sub); }
     .sheet h1 { font-size: 17mm; line-height: .9; margin: 3mm 0 0; }
     .sheet h1 em { font-style: normal; color: var(--accent); }
     .sheet .qrbox { align-self: center; display: grid; justify-items: center; gap: 3mm; }
@@ -30,10 +32,11 @@
     .steps b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 8mm; line-height: 1; color: var(--accent); }
     .steps span { font-size: 3.4mm; line-height: 1.3; display: block; margin-top: 1.5mm; }
     .by { display: flex; align-items: center; justify-content: center; gap: 3mm; margin-top: 6mm; color: var(--sub); font-size: 3mm; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
-    .by img { height: 7mm; width: auto; }
+    .by img { height: 9mm; width: auto; }
     .by strong { color: var(--fg); font-family: var(--font-display); font-weight: 800; font-size: 5mm; letter-spacing: .02em; }
     .sheet.light .pm-dark { display: none; }
     .sheet:not(.light) .pm-light { display: none; }
+    .sheet .site { font-size: 3mm; color: var(--sub); margin-top: 2mm; }
     @media print {
       body { padding: 0; background: none; display: block; }
       .controls { display: none; }
@@ -49,9 +52,11 @@
 
   <article class="sheet" id="sheet">
     <div>
-      <img class="logo" src="assets/ichi-logo.webp" alt="Ichi Coffee Co.">
-      <p class="label">Live music night</p>
+      <img class="logo pm-dark" src="assets/pm-logo.svg" alt="Perennial Media">
+      <img class="logo pm-light" src="assets/pm-logo-light.svg" alt="Perennial Media">
+      <p class="label"><b>Perennial Media</b> presents</p>
       <h1 class="display">Pick the <em>next</em> song</h1>
+      <div class="event" id="eventName">Perennial Live Sessions</div>
     </div>
     <div></div>
     <div class="qrbox">
@@ -65,14 +70,15 @@
         <div><b>3</b><span>Vote. The most-voted plays first</span></div>
       </div>
       <div class="by">
-        <span>Experience by</span>
-        <img class="pm-dark" src="assets/pm-logo.svg" alt="">
-        <img class="pm-light" src="assets/pm-logo-light.svg" alt="">
-        <strong id="agency">Perennial Media</strong>
+        <span>Live at</span>
+        <img src="assets/ichi-mark.png" alt="">
+        <strong id="venue">Ichi Coffee Co.</strong>
       </div>
+      <div class="site" id="site"></div>
     </div>
   </article>
 
+  <script src="vendor/supabase.js"></script>
   <script src="vendor/qrcode.js"></script>
   <script type="module">
     import { CONFIG, qrSvg, publicUrl } from './js/common.js';
@@ -84,7 +90,15 @@
         light ? qrSvg(url, { dark: '#14171B', light: '#FFFFFF' }) : qrSvg(url));
     };
     document.getElementById('url').textContent = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
-    document.getElementById('agency').textContent = CONFIG.AGENCY.name;
+    document.getElementById('venue').textContent = CONFIG.CLIENT.name;
+    const site = (CONFIG.AGENCY.website || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+    document.getElementById('site').textContent = `A ${CONFIG.AGENCY.name} experience${site ? ' · ' + site : ''}`;
+    // Show the current event name from the database (if reachable)
+    import('./js/common.js').then(async ({ isConfigured, createSupabase }) => {
+      if (!isConfigured()) return;
+      const { data } = await createSupabase().from('event_settings').select('event_name').eq('id', 1).maybeSingle();
+      if (data && data.event_name) document.getElementById('eventName').textContent = data.event_name;
+    }).catch(() => {});
     document.getElementById('themeBtn').addEventListener('click', (e) => {
       sheet.classList.toggle('light');
       e.target.textContent = sheet.classList.contains('light') ? 'Dark version' : 'Ink-saver (light) version';

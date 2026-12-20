@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Stage screen · Ichi Live</title>
+  <title>Stage screen · Perennial Live Sessions</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#14171B">
-  <link rel="icon" href="assets/favicon.png">
+  <link rel="icon" href="assets/pm-favicon.png">
   <link rel="preload" href="fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/app.css">
   <style>
@@ -17,13 +17,18 @@
     .top img { height: 9vh; width: auto; }
     .top h1 { font-size: 5.4vh; }
     .top .who { font-size: 2.4vh; color: var(--fog); margin-top: .6vh; }
-    .top .live { margin-left: auto; font-size: 1.6vh; }
+    .top .presents { font-size: 1.5vh; margin-bottom: .6vh; }
+    .top .right { margin-left: auto; display: grid; justify-items: end; gap: 1.2vh; }
+    .top .venue { display: inline-flex; align-items: center; gap: .8vw; padding: .8vh 1.2vw .8vh .7vw; border: 1px solid var(--slate); border-radius: 999px; background: var(--panel); font-size: 2vh; color: var(--fog); }
+    .top .venue img { height: 4vh; width: auto; }
+    .top .venue b { color: var(--paper); font-weight: 600; }
+    .top .live { font-size: 1.6vh; }
 
     .main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 3vw; min-height: 0; }
     .left, .right { display: grid; gap: 3vh; align-content: start; min-height: 0; }
 
-    .now { padding: 4vh 2.6vw; border-color: rgba(226, 184, 136, .55); background: linear-gradient(135deg, #2A2620 0%, var(--panel) 70%); }
-    .now .label { font-size: 1.8vh; color: var(--ichi-tan); display: flex; align-items: center; gap: .8vw; }
+    .now { padding: 4vh 2.6vw; }
+    .now .label { font-size: 1.8vh; display: flex; align-items: center; gap: .8vw; }
     .now .label .eq { height: 2vh; }
     .now .t { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 11vh; line-height: .9; margin: 2vh 0 1vh; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .now .a { font-size: 3.2vh; color: var(--fog); }
@@ -33,7 +38,7 @@
     .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.2vh; }
     .rows li { display: grid; grid-template-columns: 4.5vh minmax(0, 1fr) auto; align-items: center; gap: 1.2vw; padding: 1.4vh 1.2vw; background: var(--panel); border: 1px solid var(--slate); border-radius: 1.4vh; }
     .rows .n { font-family: var(--font-display); font-weight: 800; font-size: 3.6vh; color: var(--fog); text-align: center; }
-    .rows li:first-child .n { color: var(--ichi-tan); }
+    .rows li:first-child .n { color: var(--safelight); }
     .rows .t { font-weight: 700; font-size: 2.7vh; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .rows .a { color: var(--fog); font-size: 2vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .rows .v { font-family: var(--font-display); font-weight: 800; font-size: 3.8vh; text-align: right; line-height: 1; }
@@ -57,17 +62,21 @@
 <body>
   <div class="stage" id="app">
     <header class="top">
-      <img src="assets/ichi-mark.png" alt="Ichi Coffee Co.">
+      <img src="assets/pm-logo.svg" alt="Perennial Media">
       <div>
-        <h1 class="display" id="eventName">Ichi Live Sessions</h1>
+        <p class="label presents">Perennial Media presents</p>
+        <h1 class="display" id="eventName">Perennial Live Sessions</h1>
         <div class="who" id="artist"></div>
       </div>
-      <span class="live" id="live" data-state="connecting"><span class="dot"></span><span class="txt">Connecting…</span></span>
+      <div class="right">
+        <span class="venue"><img src="assets/ichi-mark.png" alt=""><span>Live at <b id="venueName">Ichi Coffee Co.</b></span></span>
+        <span class="live" id="live" data-state="connecting"><span class="dot"></span><span class="txt">Connecting…</span></span>
+      </div>
     </header>
 
     <main class="main">
       <div class="left">
-        <section class="now card" id="now"></section>
+        <section class="now now-card card" id="now"></section>
         <section>
           <h2 class="h2">Up next</h2>
           <ul class="rows" id="upNext"></ul>

@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Manager dashboard · Ichi Live</title>
+  <title>Manager dashboard · Perennial Live Sessions</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#14171B">
-  <link rel="icon" href="assets/favicon.png">
+  <link rel="icon" href="assets/pm-favicon.png">
   <link rel="preload" href="fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/app.css">
@@ -37,8 +37,8 @@
     .panel h2 { font-size: 28px; }
     .panel .section-head { margin-bottom: 10px; }
 
-    .now { padding: 20px; border-color: rgba(226, 184, 136, .55); background: linear-gradient(135deg, #2A2620 0%, var(--panel) 70%); }
-    .now .label { color: var(--ichi-tan); display: flex; gap: 8px; align-items: center; }
+    .now { padding: 20px; }
+    .now .label { display: flex; gap: 8px; align-items: center; }
     .now .t { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: clamp(34px, 4vw, 52px); line-height: .95; margin: 10px 0 4px; overflow-wrap: anywhere; }
     .now .a { color: var(--fog); font-size: 18px; }
     .now .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
@@ -63,7 +63,15 @@
     .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 100%); background: var(--darkroom); border-left: 1px solid var(--slate); z-index: 41; overflow-y: auto; padding: 20px 22px 60px; }
     .drawer h2 { font-size: 34px; }
     .drawer h3 { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 22px; margin: 28px 0 12px; }
-    .setlist-items { max-height: 320px; overflow-y: auto; border: 1px solid var(--slate); border-radius: var(--radius-sm); }
+    .sl-add { display: grid; gap: 10px; }
+    .sl-results { display: grid; gap: 6px; margin-top: 4px; }
+    .sl-results .song { grid-template-columns: 40px minmax(0, 1fr) auto; padding: 8px 8px 8px 10px; }
+    .sl-results .art { width: 40px; height: 40px; }
+    dialog.sheet h3 { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 22px; margin: 24px 0 10px; }
+    dialog.sheet h3:first-child { margin-top: 4px; }
+    .sl-switches { border: 1px solid var(--slate); border-radius: var(--radius); padding: 4px 14px; background: var(--panel); }
+    .sl-switches .switch + .switch { border-top: 1px solid var(--slate); }
+    .setlist-items { max-height: 380px; overflow-y: auto; border: 1px solid var(--slate); border-radius: var(--radius-sm); }
     .setlist-items li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--slate); }
     .setlist-items li:last-child { border-bottom: 0; }
     .setlist-items ul { list-style: none; margin: 0; padding: 0; }
@@ -76,8 +84,8 @@
     <!-- Login -->
     <section id="loginView" hidden>
       <form class="card login" id="loginForm">
-        <img src="assets/ichi-mark.png" alt="Ichi Coffee Co.">
-        <p class="label">Manager</p>
+        <img src="assets/pm-logo.svg" alt="Perennial Media" style="width:72px">
+        <p class="label">Perennial Media · Manager</p>
         <h1 class="display">Song requests</h1>
         <input type="text" name="username" autocomplete="username" value="manager" hidden>
         <div class="field"><label class="label" for="password">Manager password</label>
@@ -93,16 +101,17 @@
       <header class="bar">
         <div class="bar-in">
           <div class="brand">
-            <img src="assets/ichi-mark.png" alt="">
+            <img src="assets/pm-logo.svg" alt="Perennial Media" style="width:46px">
             <div style="min-width:0">
-              <p class="label">Manager dashboard</p>
-              <h1 class="display" id="eventName">Ichi Live Sessions</h1>
+              <p class="label">Manager · Live at <span id="venueName">Ichi Coffee Co.</span></p>
+              <h1 class="display" id="eventName">Perennial Live Sessions</h1>
             </div>
           </div>
           <span class="live" id="live" data-state="connecting"><span class="dot"></span><span class="txt">Connecting…</span></span>
           <div class="spacer"></div>
           <div class="stats" id="stats"></div>
           <label class="toggle"><input type="checkbox" id="openToggle"> <span id="openLabel">Requests open</span></label>
+          <button class="btn btn-sm btn-paper" id="songListBtn" type="button">Song list</button>
           <a class="btn btn-sm" href="stage.html" target="_blank" rel="noopener">Stage screen ↗</a>
           <a class="btn btn-sm" href="poster.html" target="_blank" rel="noopener">QR poster ↗</a>
           <button class="btn btn-sm" id="settingsBtn" type="button">Settings</button>
@@ -113,7 +122,7 @@
       <main class="grid">
         <div class="col">
           <section class="panel">
-            <div class="now card" id="now"></div>
+            <div class="now now-card card" id="now"></div>
           </section>
           <section class="panel">
             <div class="section-head"><h2 class="display">Up next</h2><span class="label">Tell the singer</span></div>
@@ -132,7 +141,7 @@
             <div class="section-head"><h2 class="display">Requests</h2><span class="label">Most votes first</span></div>
             <div class="filters" id="filters">
               <button class="chip" type="button" data-f="all" aria-pressed="true">All</button>
-              <button class="chip" type="button" data-f="setlist" aria-pressed="false">On setlist</button>
+              <button class="chip" type="button" data-f="setlist" aria-pressed="false">On song list</button>
               <button class="chip" type="button" data-f="ask" aria-pressed="false">Ask the singer</button>
             </div>
             <ul class="list" id="pending"></ul>
@@ -149,7 +158,11 @@
       <form id="settingsForm">
         <div class="field"><label class="label" for="sEvent">Event name</label><input class="input" id="sEvent" maxlength="80" required></div>
         <div class="field"><label class="label" for="sArtist">Singer / band name</label><input class="input" id="sArtist" maxlength="80"></div>
-        <div class="field"><label class="label" for="sMax">Max new requests per guest</label><input class="input" id="sMax" type="number" min="1" max="50" required></div>
+        <div class="two">
+          <div class="field"><label class="label" for="sCooldown">Seconds between a guest’s requests</label><input class="input" id="sCooldown" type="number" min="0" max="3600" required></div>
+          <div class="field"><label class="label" for="sMax">Max requests per guest (0 = no limit)</label><input class="input" id="sMax" type="number" min="0" max="100" required></div>
+        </div>
+        <p class="muted small" style="margin:-4px 0 14px">A guest can add one new song, then must wait this long before adding another. Voting is never limited.</p>
         <button class="btn btn-primary" type="submit">Save settings</button>
       </form>
 
@@ -163,22 +176,55 @@
         <button class="btn" type="submit" style="margin-top:10px">Add to Up next</button>
       </form>
 
-      <h3>Singer’s setlist <span class="muted" id="setlistCount"></span></h3>
-      <p class="muted small" style="margin-top:-6px">Songs the singer knows. Guests see these first, and they get an “On setlist” tag. Paste one per line as <b>Title - Artist</b>.</p>
-      <form id="setlistForm">
-        <textarea class="input" id="setlistText" placeholder="Tum Hi Ho - Arijit Singh&#10;Kesariya - Arijit Singh&#10;Perfect - Ed Sheeran"></textarea>
-        <button class="btn" type="submit" style="margin-top:10px">Add to setlist</button>
-      </form>
-      <input class="input" id="setlistFilter" placeholder="Filter setlist…" style="margin:14px 0 8px;min-height:44px">
-      <div class="setlist-items"><ul id="setlistItems"></ul></div>
-
       <h3>Reset</h3>
       <div class="danger-zone">
-        <p class="small" style="margin:0 0 12px">Delete all requests and votes, for example before the next event. The setlist and settings are kept.</p>
+        <p class="small" style="margin:0 0 12px">Delete all requests and votes, for example before the next event. The song list and settings are kept.</p>
         <button class="btn btn-danger" id="resetBtn" type="button">Reset requests…</button>
       </div>
     </aside>
   </div>
+
+  <!-- Song list pop-up -->
+  <dialog class="sheet" id="songListDialog" aria-labelledby="slTitle" style="width:min(720px,100vw)">
+    <div class="sheet-head">
+      <div>
+        <p class="label">Songs the singer can play</p>
+        <h2 class="display" id="slTitle">Song list</h2>
+      </div>
+      <button class="btn btn-sm" type="button" id="closeSongList">Done</button>
+    </div>
+    <div class="sheet-body">
+      <div class="sl-switches">
+        <label class="switch"><input type="checkbox" id="slShow"><span><b>Show the song list to guests</b><span>Guests get a “Browse the song list” button and see these songs first when they search.</span></span></label>
+        <label class="switch"><input type="checkbox" id="slOnly"><span><b>Guests can only request songs from this list</b><span>Hides the general song search. Good when the singer has a fixed repertoire.</span></span></label>
+      </div>
+
+      <h3>Add a song</h3>
+      <div class="sl-add">
+        <input class="input" id="slSearch" type="search" placeholder="Search to add (e.g. Kesariya)…" autocomplete="off" aria-label="Search for a song to add">
+        <ul class="list sl-results" id="slResults"></ul>
+        <form id="slManual" class="two">
+          <input class="input" id="slTitle2" placeholder="Or type a title" maxlength="120" required>
+          <div style="display:flex;gap:8px"><input class="input" id="slArtist2" placeholder="Artist" maxlength="120"><button class="btn" type="submit">Add</button></div>
+        </form>
+      </div>
+
+      <details class="fold" style="margin-top:14px">
+        <summary>Paste many songs at once</summary>
+        <div class="fold-body">
+          <p class="muted small" style="margin:0 0 8px">One per line as <b>Title - Artist</b>. Duplicates are skipped.</p>
+          <form id="setlistForm">
+            <textarea class="input" id="setlistText" placeholder="Tum Hi Ho - Arijit Singh&#10;Kesariya - Arijit Singh&#10;Perfect - Ed Sheeran"></textarea>
+            <button class="btn" type="submit" style="margin-top:10px">Add all to song list</button>
+          </form>
+        </div>
+      </details>
+
+      <h3>On the list <span class="muted" id="setlistCount"></span></h3>
+      <input class="input" id="setlistFilter" placeholder="Filter…" style="margin:0 0 8px;min-height:44px">
+      <div class="setlist-items"><ul id="setlistItems"></ul></div>
+    </div>
+  </dialog>
 
   <script src="vendor/supabase.js"></script>
   <script type="module" src="js/dashboard.js"></script>
