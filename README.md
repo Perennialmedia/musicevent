@@ -61,7 +61,7 @@ Already done in [`js/config.js`](js/config.js) for project `iqcjxcnjbqzdjslaefrh
 ### 5. Publish on GitHub Pages
 1. Push to the `main` branch.
 2. On GitHub: **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)` → Save**.
-3. After a minute the site is live at `https://workwayush.github.io/musicevent/`.
+3. After a minute the site is live at `https://perennialmedia.github.io/musicevent/` (the repository now lives at github.com/Perennialmedia/musicevent).
    (If you use a custom domain, put it in `PUBLIC_URL` in `js/config.js` so the QR code points there.)
 
 ### 6. Prepare the event
