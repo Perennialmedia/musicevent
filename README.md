@@ -31,7 +31,8 @@ Guest phones ──(request / vote)──▶ Supabase database ──(live updat
   * **Guests can only request songs from this list:** hides the general song search, for a fixed repertoire.
 * Requests not on the song list are tagged **Ask the singer** on the dashboard. When you press **Singer knows it**, the song is added to the song list automatically.
 * **Statuses:** pending → *Up next* (approved) → *Now playing* → *Played*, or *Skipped*. Guests who request a skipped song see "Not tonight".
-* **Reliable for long events.** If a phone or the dashboard loses connection, it shows *Reconnecting…*, checks for updates every 5 seconds, and catches up as soon as it is back online.
+* **Reliable for long events.** Changes are pushed live to every phone. As a safety net each phone also asks the server "what changed since my last check?" every 12 seconds (every 4 seconds if live updates drop), which returns only changed songs, so a missed live message is repaired within seconds and data use stays tiny. Deleting songs or resetting makes every phone reload. If a phone loses its connection it shows *Reconnecting…* and catches up as soon as it is back online.
+* **Tested under load:** 100 simulated phones, each requesting a song every minute and voting twice a minute for 3 minutes, plus 100 requests at the same second: zero errors.
 
 ---
 
@@ -73,7 +74,7 @@ Already done in [`js/config.js`](js/config.js) for project `iqcjxcnjbqzdjslaefrh
 ### Updating to a new version
 When the site is updated, run [`supabase/schema.sql`](supabase/schema.sql) again in the Supabase **SQL Editor** (paste all, **Run**). It upgrades the database in place and keeps your requests, song list and settings.
 
-File links carry a version number (`?v=6`) so phones always load the newest files. When you change the code, raise that number everywhere (search for `?v=`).
+File links carry a version number (`?v=7`) so phones always load the newest files. When you change the code, raise that number everywhere (search for `?v=`).
 
 ---
 

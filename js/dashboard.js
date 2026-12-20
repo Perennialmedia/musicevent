@@ -2,8 +2,8 @@
 import {
   CONFIG, isConfigured, createSupabase, showSetupNotice, createLive, groupRequests,
   el, eq, toast, debounce, setLiveIndicator, timeAgo, keepAwake, normalizeTitle, artwork,
-} from './common.js?v=6';
-import { searchSongs } from './songsearch.js?v=6';
+} from './common.js?v=7';
+import { searchSongs } from './songsearch.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 

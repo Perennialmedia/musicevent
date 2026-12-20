@@ -93,6 +93,13 @@ create table if not exists public.requests (
 );
 create index if not exists requests_status_votes_idx on public.requests (status, votes desc, created_at);
 
+-- When each song last changed: phones fetch only what changed since their last check
+alter table public.requests add column if not exists updated_at timestamptz not null default now();
+create index if not exists requests_updated_at_idx on public.requests (updated_at);
+
+-- Bumped whenever songs are deleted (single delete or reset): phones then reload everything
+alter table public.event_settings add column if not exists reset_at timestamptz not null default now();
+
 -- One row per guest per song. Guests never read this table directly.
 create table if not exists public.votes (
   request_id uuid not null references public.requests (id) on delete cascade,
@@ -125,6 +132,41 @@ begin
   return new;
 end;
 $$;
+
+-- Stamp every change so phones can ask "what changed since …?"
+create or replace function public.requests_touch()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+drop trigger if exists requests_touch on public.requests;
+create trigger requests_touch
+  before update on public.requests
+  for each row execute function public.requests_touch();
+
+-- Deleting songs (one, or all on reset) tells every phone to reload
+create or replace function public.requests_deleted()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update event_settings set reset_at = now() where id = 1;
+  return null;
+end;
+$$;
+
+drop trigger if exists requests_deleted on public.requests;
+create trigger requests_deleted
+  after delete on public.requests
+  for each statement execute function public.requests_deleted();
 
 drop trigger if exists requests_on_setlist on public.requests;
 create trigger requests_on_setlist
@@ -269,15 +311,14 @@ begin
       return json_build_object('result', 'limit', 'limit', v_settings.max_requests_per_guest);
     end if;
 
-    insert into requests (title, artist, artwork_url, source)
-      values (v_title, v_artist, v_artwork, v_source)
+    -- Insert with the requester's vote already counted: one live message, not two
+    insert into requests (title, artist, artwork_url, source, votes)
+      values (v_title, v_artist, v_artwork, v_source, 1)
       on conflict (song_key) do nothing
       returning * into v_req;
 
     if v_req.id is not null then
       insert into votes (request_id, guest_id, is_request) values (v_req.id, p_guest, true);
-      perform _recount(v_req.id);
-      select * into v_req from requests where id = v_req.id;
       return json_build_object('result', 'added', 'request', row_to_json(v_req),
                                'wait', v_settings.request_cooldown_seconds);
     end if;
