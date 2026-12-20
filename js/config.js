@@ -5,8 +5,13 @@ export const CONFIG = {
   // Supabase → Project Settings → API (or "Connect"): Project URL and the
   // public "anon" / "publishable" key. This key is meant to be public;
   // the database rules in supabase/schema.sql protect the data.
-  SUPABASE_URL: 'https://YOUR-PROJECT-REF.supabase.co',
-  SUPABASE_ANON_KEY: 'YOUR-SUPABASE-ANON-OR-PUBLISHABLE-KEY',
+  SUPABASE_URL: 'https://iqcjxcnjbqzdjslaefrh.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_JnABke02YUEAqudbFPS1bg_W_I8zRfS',
+
+  // The manager signs in with a password only. Behind the scenes it uses
+  // this one Supabase user (create it under Authentication → Users with
+  // this exact email; no email is ever sent to it).
+  MANAGER_EMAIL: 'manager@perennialfilms.in',
 
   // The public link guests open (used for the QR code and Share button).
   // Leave empty to use the address the site is served from.
@@ -27,8 +32,8 @@ export const CONFIG = {
   AGENCY: {
     name: 'Perennial Media',
     services: ['Content creation', 'Social media', 'Performance marketing', 'Web development'],
-    website: '', // e.g. 'https://perennialmedia.in' (leave empty to hide the button)
-    instagram: '',
+    website: 'https://perennialfilms.in',
+    instagram: 'https://www.instagram.com/perennialfilms.in/',
     contactText: 'Want an experience like this for your brand?',
   },
 };

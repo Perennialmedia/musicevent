@@ -436,7 +436,8 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
--- 9. LAST STEP: add the manager's email (the same email you create
---    under Authentication → Users). Uncomment, edit and run:
+-- 9. The manager account. The dashboard asks only for a password and
+--    signs in as this email (MANAGER_EMAIL in js/config.js). Create the
+--    user with this exact email under Authentication → Users.
 -- ---------------------------------------------------------------------
--- insert into public.managers (email) values ('manager@example.com') on conflict do nothing;
+insert into public.managers (email) values ('manager@perennialfilms.in') on conflict do nothing;

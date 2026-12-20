@@ -1,6 +1,6 @@
 // Manager dashboard: see ranked requests, decide what the singer plays next.
 import {
-  isConfigured, createSupabase, showSetupNotice, createLive, groupRequests,
+  CONFIG, isConfigured, createSupabase, showSetupNotice, createLive, groupRequests,
   el, eq, toast, debounce, setLiveIndicator, timeAgo, keepAwake, normalizeTitle,
 } from './common.js';
 
@@ -27,7 +27,8 @@ function start() {
     if (!session) return showLogin();
     const { data: ok, error } = await sb.rpc('am_i_manager');
     if (error || !ok) {
-      showLogin(error ? 'Could not check your access. Try again.' : `${session.user.email} is not on the manager list. Add it in Supabase (see README).`);
+      if (!error) await sb.auth.signOut();
+      showLogin(error ? 'Could not check your access. Check your internet and try again.' : 'This login is not set up as the manager yet. Run the last step of supabase/schema.sql (see README).');
       return;
     }
     showDashboard();
@@ -44,9 +45,13 @@ function start() {
     e.preventDefault();
     $('loginBtn').disabled = true;
     $('loginMsg').textContent = '';
-    const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
+    const { error } = await sb.auth.signInWithPassword({ email: CONFIG.MANAGER_EMAIL, password: $('password').value });
     $('loginBtn').disabled = false;
-    if (error) { $('loginMsg').textContent = error.message || 'Sign in failed'; return; }
+    if (error) {
+      $('loginMsg').textContent = /invalid/i.test(error.message || '') ? 'Wrong password. Try again.' : (error.message || 'Could not sign in. Try again.');
+      $('password').select();
+      return;
+    }
     boot();
   });
 

@@ -42,19 +42,17 @@ Guest phones ──(request / vote)──▶ Supabase database ──(live updat
 1. In the project, open **SQL Editor → New query**.
 2. Paste the whole of [`supabase/schema.sql`](supabase/schema.sql) and press **Run**. You should see "Success". It is safe to run again.
 
-### 3. Create the manager login
-1. **Authentication → Users → Add user → Create new user.** Enter the manager's email and a password, and tick **Auto confirm user**.
-2. Back in the **SQL Editor**, run this with that email:
-   ```sql
-   insert into public.managers (email) values ('manager@yourmail.com');
-   ```
+### 3. Create the manager login (password only)
+The dashboard asks only for a **password**. Behind the scenes it signs in as one fixed account, `manager@perennialfilms.in` (set as `MANAGER_EMAIL` in `js/config.js`). The setup script in step 2 already marks that email as the manager.
+1. **Authentication → Users → Add user → Create new user.**
+2. Email: `manager@perennialfilms.in`. Password: whatever the manager will type. Tick **Auto confirm user**. No email is ever sent to this address.
 3. Recommended: **Authentication → Sign In / Providers → turn off "Allow new users to sign up"**.
 
+To change the password later: **Authentication → Users → the manager user → Reset password**, or delete the user and create it again.
+
 ### 4. Connect the site to Supabase
-1. In Supabase, open **Project Settings → API** (or click **Connect**). Copy the **Project URL** and the **anon / publishable** key.
-2. Open [`js/config.js`](js/config.js) and paste them into `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
-   *This key is meant to be public. The database rules protect the data.*
-3. In the same file, fill in the Perennial Media website and Instagram (and Ichi's Instagram) so the credit links appear. Empty values are hidden.
+Already done in [`js/config.js`](js/config.js) for project `iqcjxcnjbqzdjslaefrh`, along with the Perennial Media links. Fill in Ichi Coffee Co.'s Instagram under `CLIENT` if you want it shown.
+*The publishable key in that file is meant to be public. The database rules protect the data. Never put the **secret / service_role** key in this repository.*
 
 ### 5. Publish on GitHub Pages
 1. Push to the `main` branch.
@@ -63,7 +61,7 @@ Guest phones ──(request / vote)──▶ Supabase database ──(live updat
    (If you use a custom domain, put it in `PUBLIC_URL` in `js/config.js` so the QR code points there.)
 
 ### 6. Prepare the event
-1. Open `…/dashboard.html` and sign in.
+1. Open `…/dashboard.html` and type the manager password. This is the manager's link; guests never see it.
 2. **Settings:** set the event name and the singer's name, and paste the singer's songs into **Singer's setlist**, one per line as `Title - Artist`.
 3. Open `…/poster.html`, press **Print**, and put the cards on the tables.
 4. On the TV or projector, open `…/stage.html` and click **Full screen**.
