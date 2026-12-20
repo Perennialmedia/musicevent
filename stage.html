@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stage screen · Ichi Live</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#14171B">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="preload" href="fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    html, body { height: 100%; overflow: hidden; }
+    body { font-size: clamp(14px, 1.25vw, 26px); cursor: default; }
+    .stage { height: 100vh; display: grid; grid-template-rows: auto 1fr auto; padding: 3vh 3.2vw; gap: 3vh; }
+    .top { display: flex; align-items: center; gap: 1.6vw; }
+    .top img { height: 9vh; width: auto; }
+    .top h1 { font-size: 5.4vh; }
+    .top .who { font-size: 2.4vh; color: var(--fog); margin-top: .6vh; }
+    .top .live { margin-left: auto; font-size: 1.6vh; }
+
+    .main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 3vw; min-height: 0; }
+    .left, .right { display: grid; gap: 3vh; align-content: start; min-height: 0; }
+
+    .now { padding: 4vh 2.6vw; border-color: rgba(226, 184, 136, .55); background: linear-gradient(135deg, #2A2620 0%, var(--panel) 70%); }
+    .now .label { font-size: 1.8vh; color: var(--ichi-tan); display: flex; align-items: center; gap: .8vw; }
+    .now .label .eq { height: 2vh; }
+    .now .t { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 11vh; line-height: .9; margin: 2vh 0 1vh; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .now .a { font-size: 3.2vh; color: var(--fog); }
+    .now.idle .t { color: var(--fog); font-size: 8vh; }
+
+    .h2 { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 4.2vh; margin: 0 0 1.4vh; }
+    .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.2vh; }
+    .rows li { display: grid; grid-template-columns: 4.5vh minmax(0, 1fr) auto; align-items: center; gap: 1.2vw; padding: 1.4vh 1.2vw; background: var(--panel); border: 1px solid var(--slate); border-radius: 1.4vh; }
+    .rows .n { font-family: var(--font-display); font-weight: 800; font-size: 3.6vh; color: var(--fog); text-align: center; }
+    .rows li:first-child .n { color: var(--ichi-tan); }
+    .rows .t { font-weight: 700; font-size: 2.7vh; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rows .a { color: var(--fog); font-size: 2vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rows .v { font-family: var(--font-display); font-weight: 800; font-size: 3.8vh; text-align: right; line-height: 1; }
+    .rows .v small { display: block; font-family: var(--font-body); font-weight: 600; font-size: 1.2vh; letter-spacing: .08em; text-transform: uppercase; color: var(--fog); }
+    .rows .empty { display: block; text-align: center; color: var(--fog); font-size: 2.2vh; border-style: dashed; }
+
+    .qr { display: grid; grid-template-columns: 22vh minmax(0, 1fr); gap: 2vw; align-items: center; padding: 2.6vh 1.8vw; }
+    .qr svg { width: 22vh; height: 22vh; border-radius: 1.2vh; }
+    .qr .big { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 5.6vh; line-height: .92; margin: 0 0 1.2vh; }
+    .qr .big em { font-style: normal; color: var(--safelight); }
+    .qr .url { font-size: 1.9vh; color: var(--fog); overflow-wrap: anywhere; }
+
+    .foot { display: flex; align-items: center; justify-content: space-between; gap: 2vw; color: var(--fog); font-size: 1.8vh; }
+    .foot .credit img { height: 4.4vh; }
+    .foot .credit .who { font-size: 3vh; color: var(--paper); }
+    .foot .credit .label { font-size: 1.3vh; }
+    .fs { position: fixed; right: 2vw; bottom: 2vh; opacity: .0; transition: opacity .3s; }
+    body:hover .fs { opacity: .9; }
+  </style>
+</head>
+<body>
+  <div class="stage" id="app">
+    <header class="top">
+      <img src="assets/ichi-mark.png" alt="Ichi Coffee Co.">
+      <div>
+        <h1 class="display" id="eventName">Ichi Live Sessions</h1>
+        <div class="who" id="artist"></div>
+      </div>
+      <span class="live" id="live" data-state="connecting"><span class="dot"></span><span class="txt">Connecting…</span></span>
+    </header>
+
+    <main class="main">
+      <div class="left">
+        <section class="now card" id="now"></section>
+        <section>
+          <h2 class="h2">Up next</h2>
+          <ul class="rows" id="upNext"></ul>
+        </section>
+      </div>
+      <div class="right">
+        <section class="qr card">
+          <div id="qr"></div>
+          <div>
+            <p class="big">Scan to <em>pick</em> the next song</p>
+            <div class="url" id="url"></div>
+          </div>
+        </section>
+        <section>
+          <h2 class="h2">Most requested</h2>
+          <ul class="rows" id="top"></ul>
+        </section>
+      </div>
+    </main>
+
+    <footer class="foot" id="foot"></footer>
+  </div>
+  <button class="btn btn-sm fs" id="fsBtn" type="button">Full screen</button>
+
+  <script src="vendor/supabase.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script type="module" src="js/stage.js"></script>
+</body>
+</html>

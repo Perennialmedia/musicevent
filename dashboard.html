@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Manager dashboard · Ichi Live</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#14171B">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="preload" href="fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    body { font-size: 15px; }
+    .login { max-width: 400px; margin: 10vh auto; padding: 28px; }
+    .login img { width: 64px; margin-bottom: 18px; }
+    .login h1 { font-size: 40px; margin: 6px 0 18px; }
+
+    .bar { position: sticky; top: 0; z-index: 20; background: rgba(20, 23, 27, .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--slate); }
+    .bar-in { display: flex; align-items: center; gap: 16px; padding: 10px 20px; flex-wrap: wrap; }
+    .bar .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .bar .brand img { width: 34px; }
+    .bar .brand h1 { font-size: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar .spacer { flex: 1; }
+    .stats { display: flex; gap: 18px; }
+    .stat b { font-family: var(--font-display); font-weight: 800; font-size: 24px; display: block; line-height: 1; }
+    .stat span { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--fog); font-weight: 600; }
+    .toggle { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; user-select: none; }
+    .toggle input { appearance: none; width: 46px; height: 26px; border-radius: 999px; background: var(--slate); position: relative; cursor: pointer; transition: background .2s; margin: 0; }
+    .toggle input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--paper); transition: transform .2s; }
+    .toggle input:checked { background: var(--ok); }
+    .toggle input:checked::after { transform: translateX(20px); }
+
+    .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; padding: 20px; max-width: 1400px; margin: 0 auto; align-items: start; }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } .stats { order: 5; width: 100%; } }
+    .col { display: grid; gap: 24px; }
+    .panel h2 { font-size: 28px; }
+    .panel .section-head { margin-bottom: 10px; }
+
+    .now { padding: 20px; border-color: rgba(226, 184, 136, .55); background: linear-gradient(135deg, #2A2620 0%, var(--panel) 70%); }
+    .now .label { color: var(--ichi-tan); display: flex; gap: 8px; align-items: center; }
+    .now .t { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: clamp(34px, 4vw, 52px); line-height: .95; margin: 10px 0 4px; overflow-wrap: anywhere; }
+    .now .a { color: var(--fog); font-size: 18px; }
+    .now .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .now.idle { border-color: var(--slate); background: var(--panel); }
+
+    .row {
+      display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center;
+      padding: 12px 12px 12px 8px; background: var(--panel); border: 1px solid var(--slate); border-radius: var(--radius);
+    }
+    .row.flash { animation: flash 1.4s ease-out; }
+    .row .votes { text-align: center; }
+    .row .votes b { font-family: var(--font-display); font-weight: 800; font-size: 30px; line-height: 1; display: block; }
+    .row .votes span { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--fog); font-weight: 600; }
+    .row .title { font-weight: 700; font-size: 17px; line-height: 1.25; overflow-wrap: anywhere; }
+    .row .artist { color: var(--fog); font-size: 14px; }
+    .row .meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
+    .row .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    @media (max-width: 600px) { .row { grid-template-columns: 48px minmax(0, 1fr); } .row .acts { grid-column: 1 / -1; justify-content: stretch; } .row .acts .btn { flex: 1; } }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+    .drawer-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); z-index: 40; }
+    .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 100%); background: var(--darkroom); border-left: 1px solid var(--slate); z-index: 41; overflow-y: auto; padding: 20px 22px 60px; }
+    .drawer h2 { font-size: 34px; }
+    .drawer h3 { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 22px; margin: 28px 0 12px; }
+    .setlist-items { max-height: 320px; overflow-y: auto; border: 1px solid var(--slate); border-radius: var(--radius-sm); }
+    .setlist-items li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--slate); }
+    .setlist-items li:last-child { border-bottom: 0; }
+    .setlist-items ul { list-style: none; margin: 0; padding: 0; }
+    .danger-zone { border: 1px solid rgba(229, 122, 106, .45); border-radius: var(--radius); padding: 16px; margin-top: 12px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Login -->
+    <section id="loginView" hidden>
+      <form class="card login" id="loginForm">
+        <img src="assets/ichi-mark.png" alt="Ichi Coffee Co.">
+        <p class="label">Manager</p>
+        <h1 class="display">Song requests</h1>
+        <div class="field"><label class="label" for="email">Email</label><input class="input" id="email" type="email" autocomplete="username" required></div>
+        <div class="field"><label class="label" for="password">Password</label><input class="input" id="password" type="password" autocomplete="current-password" required></div>
+        <button class="btn btn-primary btn-block" type="submit" id="loginBtn">Sign in</button>
+        <p class="small" id="loginMsg" style="color:var(--danger);min-height:1.4em;margin:12px 0 0"></p>
+      </form>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="dashView" hidden>
+      <header class="bar">
+        <div class="bar-in">
+          <div class="brand">
+            <img src="assets/ichi-mark.png" alt="">
+            <div style="min-width:0">
+              <p class="label">Manager dashboard</p>
+              <h1 class="display" id="eventName">Ichi Live Sessions</h1>
+            </div>
+          </div>
+          <span class="live" id="live" data-state="connecting"><span class="dot"></span><span class="txt">Connecting…</span></span>
+          <div class="spacer"></div>
+          <div class="stats" id="stats"></div>
+          <label class="toggle"><input type="checkbox" id="openToggle"> <span id="openLabel">Requests open</span></label>
+          <a class="btn btn-sm" href="stage.html" target="_blank" rel="noopener">Stage screen ↗</a>
+          <a class="btn btn-sm" href="poster.html" target="_blank" rel="noopener">QR poster ↗</a>
+          <button class="btn btn-sm" id="settingsBtn" type="button">Settings</button>
+          <button class="btn btn-sm btn-ghost" id="signOut" type="button">Sign out</button>
+        </div>
+      </header>
+
+      <main class="grid">
+        <div class="col">
+          <section class="panel">
+            <div class="now card" id="now"></div>
+          </section>
+          <section class="panel">
+            <div class="section-head"><h2 class="display">Up next</h2><span class="label">Tell the singer</span></div>
+            <ul class="list" id="upNext"></ul>
+          </section>
+          <section class="panel">
+            <details class="fold"><summary id="playedSummary">Played</summary><div class="fold-body"><ul class="list" id="played"></ul></div></details>
+          </section>
+          <section class="panel">
+            <details class="fold"><summary id="skippedSummary">Skipped</summary><div class="fold-body"><ul class="list" id="skipped"></ul></div></details>
+          </section>
+        </div>
+
+        <div class="col">
+          <section class="panel">
+            <div class="section-head"><h2 class="display">Requests</h2><span class="label">Most votes first</span></div>
+            <div class="filters" id="filters">
+              <button class="chip" type="button" data-f="all" aria-pressed="true">All</button>
+              <button class="chip" type="button" data-f="setlist" aria-pressed="false">On setlist</button>
+              <button class="chip" type="button" data-f="ask" aria-pressed="false">Ask the singer</button>
+            </div>
+            <ul class="list" id="pending"></ul>
+          </section>
+        </div>
+      </main>
+    </section>
+
+    <!-- Settings drawer -->
+    <div class="drawer-bg" id="drawerBg" hidden></div>
+    <aside class="drawer" id="drawer" hidden aria-label="Settings">
+      <div class="section-head"><h2 class="display">Settings</h2><button class="btn btn-sm" id="closeDrawer" type="button">Close</button></div>
+
+      <form id="settingsForm">
+        <div class="field"><label class="label" for="sEvent">Event name</label><input class="input" id="sEvent" maxlength="80" required></div>
+        <div class="field"><label class="label" for="sArtist">Singer / band name</label><input class="input" id="sArtist" maxlength="80"></div>
+        <div class="field"><label class="label" for="sMax">Max new requests per guest</label><input class="input" id="sMax" type="number" min="1" max="50" required></div>
+        <button class="btn btn-primary" type="submit">Save settings</button>
+      </form>
+
+      <h3>Add a song yourself</h3>
+      <p class="muted small" style="margin-top:-6px">Goes straight to “Up next”.</p>
+      <form id="addForm">
+        <div class="two">
+          <input class="input" id="addTitle" placeholder="Song title" maxlength="120" required>
+          <input class="input" id="addArtist" placeholder="Artist (optional)" maxlength="120">
+        </div>
+        <button class="btn" type="submit" style="margin-top:10px">Add to Up next</button>
+      </form>
+
+      <h3>Singer’s setlist <span class="muted" id="setlistCount"></span></h3>
+      <p class="muted small" style="margin-top:-6px">Songs the singer knows. Guests see these first, and they get an “On setlist” tag. Paste one per line as <b>Title - Artist</b>.</p>
+      <form id="setlistForm">
+        <textarea class="input" id="setlistText" placeholder="Tum Hi Ho - Arijit Singh&#10;Kesariya - Arijit Singh&#10;Perfect - Ed Sheeran"></textarea>
+        <button class="btn" type="submit" style="margin-top:10px">Add to setlist</button>
+      </form>
+      <input class="input" id="setlistFilter" placeholder="Filter setlist…" style="margin:14px 0 8px;min-height:44px">
+      <div class="setlist-items"><ul id="setlistItems"></ul></div>
+
+      <h3>Reset</h3>
+      <div class="danger-zone">
+        <p class="small" style="margin:0 0 12px">Delete all requests and votes, for example before the next event. The setlist and settings are kept.</p>
+        <button class="btn btn-danger" id="resetBtn" type="button">Reset requests…</button>
+      </div>
+    </aside>
+  </div>
+
+  <script src="vendor/supabase.js"></script>
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>

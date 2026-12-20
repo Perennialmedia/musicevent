@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Request a song · Ichi Coffee Co. Live</title>
+  <meta name="description" content="Live music at Ichi Coffee Co. Request a song and vote for what plays next.">
+  <meta name="theme-color" content="#14171B">
+  <meta property="og:title" content="Ichi Coffee Co. Live: request a song">
+  <meta property="og:description" content="Pick what the singer plays next. Request a song or vote for one.">
+  <meta property="og:image" content="assets/ichi-logo.png">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <link rel="preload" href="fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; }
+    .hero { text-align: center; padding-bottom: 8px; }
+    .hero-logo { width: 116px; height: auto; margin: 14px auto 18px; }
+    .hero h1 { font-size: clamp(40px, 12vw, 64px); }
+    .hero .artist { margin: 10px 0 0; font-size: 17px; }
+    .hero .artist b { color: var(--paper); font-weight: 600; }
+
+    .now { padding: 16px; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: center; border-color: rgba(226, 184, 136, .55); background: linear-gradient(135deg, #2A2620 0%, var(--panel) 70%); }
+    .now .art { width: 64px; height: 64px; border-radius: 10px; }
+    .now .label { color: var(--ichi-tan); display: flex; align-items: center; gap: 8px; }
+    .now .t { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 28px; line-height: 1; margin: 6px 0 2px; overflow-wrap: anywhere; }
+
+    .request-box h2 { font-size: 34px; }
+    .search { position: relative; margin-top: 14px; }
+    .search .input { padding-left: 46px; padding-right: 44px; }
+    .search .icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--fog); width: 20px; height: 20px; pointer-events: none; }
+    .search .clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; background: transparent; color: var(--fog); font-size: 22px; cursor: pointer; border-radius: 50%; }
+    .results { margin-top: 12px; display: grid; gap: 14px; }
+    .results .group-label { margin: 2px 4px 6px; }
+    .result-action { min-width: 96px; }
+    .custom { display: grid; gap: 10px; padding: 14px; border: 1px dashed var(--slate); border-radius: var(--radius); }
+    .custom p { margin: 0; }
+
+    .agency { padding: 18px; }
+    footer.site { margin: 40px 0 28px; display: grid; gap: 16px; }
+    .client-line { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--fog); font-size: 14px; text-align: center; flex-wrap: wrap; }
+    .filter { margin-bottom: 10px; min-height: 44px; font-size: 16px; }
+    .more { margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="wrap topbar">
+      <span class="live" id="live" data-state="connecting"><span class="dot"></span><span class="txt">Connecting…</span></span>
+      <button class="btn btn-sm btn-ghost" id="shareBtn" type="button">Share ↗</button>
+    </div>
+
+    <header class="wrap hero">
+      <img class="hero-logo" src="assets/ichi-logo.webp" alt="Ichi Coffee Co." width="232" height="285">
+      <p class="label">Live music night</p>
+      <h1 class="display" id="eventName">Ichi Live Sessions</h1>
+      <p class="artist muted" id="artistLine" hidden></p>
+    </header>
+
+    <main class="wrap">
+      <div id="closedBanner" class="banner section" hidden>Requests are paused right now. You can still see what’s coming up.</div>
+
+      <section id="nowPlaying" class="now card section" hidden aria-live="polite"></section>
+
+      <section class="section request-box" id="requestBox">
+        <h2 class="display">Request a song</h2>
+        <p class="muted" style="margin:6px 0 0">Search for a song. If someone already asked for it, your request counts as a vote. The most-voted songs go to the singer first.</p>
+        <div class="search">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24-1.4 1.4-4.24-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>
+          <input id="q" class="input" type="search" placeholder="Song or artist…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Search for a song">
+          <button class="clear" id="clearQ" type="button" aria-label="Clear search" hidden>×</button>
+        </div>
+        <div class="results" id="results" aria-live="polite"></div>
+      </section>
+
+      <section class="section" id="upNextSec" hidden>
+        <div class="section-head"><h2 class="display">Up next</h2><span class="label">Confirmed by the singer</span></div>
+        <ul class="list" id="upNext"></ul>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><h2 class="display">Most requested</h2><span class="label">Tap ▲ to vote</span></div>
+        <ul class="list" id="queue"></ul>
+        <button class="btn btn-sm more" id="showAll" type="button" hidden>Show all</button>
+      </section>
+
+      <section class="section" id="setlistSec" hidden>
+        <details class="fold">
+          <summary id="setlistSummary">Songs the singer knows</summary>
+          <div class="fold-body">
+            <input class="input filter" id="setlistFilter" type="search" placeholder="Filter…" aria-label="Filter the singer’s songs">
+            <ul class="list" id="setlist"></ul>
+          </div>
+        </details>
+      </section>
+
+      <section class="section" id="playedSec" hidden>
+        <details class="fold">
+          <summary id="playedSummary">Played tonight</summary>
+          <div class="fold-body"><ul class="list" id="played"></ul></div>
+        </details>
+      </section>
+
+      <footer class="site" id="footer"></footer>
+    </main>
+  </div>
+
+  <script src="vendor/supabase.js"></script>
+  <script type="module" src="js/crowd.js"></script>
+</body>
+</html>
