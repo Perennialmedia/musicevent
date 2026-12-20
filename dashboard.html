@@ -80,7 +80,9 @@
         <p class="label">Manager</p>
         <h1 class="display">Song requests</h1>
         <input type="text" name="username" autocomplete="username" value="manager" hidden>
-        <div class="field"><label class="label" for="password">Manager password</label><input class="input" id="password" type="password" autocomplete="current-password" required autofocus></div>
+        <div class="field"><label class="label" for="password">Manager password</label>
+          <div style="position:relative"><input class="input" id="password" type="password" autocomplete="current-password" required autofocus style="padding-right:76px">
+            <button class="btn btn-sm btn-ghost" id="showPw" type="button" style="position:absolute;right:6px;top:50%;transform:translateY(-50%)">Show</button></div></div>
         <button class="btn btn-primary btn-block" type="submit" id="loginBtn">Open dashboard</button>
         <p class="small" id="loginMsg" style="color:var(--danger);min-height:1.4em;margin:12px 0 0"></p>
       </form>

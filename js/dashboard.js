@@ -48,11 +48,23 @@ function start() {
     const { error } = await sb.auth.signInWithPassword({ email: CONFIG.MANAGER_EMAIL, password: $('password').value });
     $('loginBtn').disabled = false;
     if (error) {
-      $('loginMsg').textContent = /invalid/i.test(error.message || '') ? 'Wrong password. Try again.' : (error.message || 'Could not sign in. Try again.');
+      console.warn('Sign-in error', error);
+      $('loginMsg').textContent = /invalid/i.test(error.message || '')
+        ? `Wrong password, or no manager account with the email ${CONFIG.MANAGER_EMAIL} in Supabase.`
+        : /confirm/i.test(error.message || '')
+          ? 'The manager account is not confirmed yet. In Supabase → Authentication → Users, confirm it.'
+          : (error.message || 'Could not sign in. Try again.');
       $('password').select();
       return;
     }
     boot();
+  });
+
+  $('showPw').addEventListener('click', () => {
+    const pw = $('password');
+    pw.type = pw.type === 'password' ? 'text' : 'password';
+    $('showPw').textContent = pw.type === 'password' ? 'Show' : 'Hide';
+    pw.focus();
   });
 
   $('signOut').addEventListener('click', async () => { await sb.auth.signOut(); showLogin(); });

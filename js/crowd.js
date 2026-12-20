@@ -210,7 +210,7 @@ function start() {
     $('queue').replaceChildren(
       ...(pending.length
         ? pending.map((r, i) => songRow(r, { rank: i + 1, open }))
-        : [el('li', { class: 'empty' }, !state.loaded ? 'Loading requests…' : state.requests.size ? 'Nothing waiting right now. Request a song above!' : 'No requests yet. Be the first! Search for a song above.')]),
+        : [el('li', { class: 'empty' }, !state.loaded ? 'Loading requests…' : state.requests.size ? 'Nothing waiting right now. Request a song!' : 'No requests yet. Be the first to request a song!')]),
     );
     $('showAll').hidden = g.pending.length <= QUEUE_PREVIEW;
     $('showAll').textContent = showAll ? 'Show fewer' : `Show all ${g.pending.length}`;

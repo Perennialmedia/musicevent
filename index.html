@@ -15,6 +15,8 @@
   <link rel="preload" href="fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/app.css">
   <style>
+    /* Mobile first: one column */
+    .page { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 16px; }
     .topbar { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; }
     .hero { text-align: center; padding-bottom: 8px; }
     .hero-logo { width: 116px; height: auto; margin: 14px auto 18px; }
@@ -43,23 +45,65 @@
     .client-line { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--fog); font-size: 14px; text-align: center; flex-wrap: wrap; }
     .filter { margin-bottom: 10px; min-height: 44px; font-size: 16px; }
     .more { margin-top: 10px; }
+
+    /* Tablet: a little wider */
+    @media (min-width: 720px) {
+      .page { max-width: 720px; padding: 0 24px; }
+    }
+
+    /* Laptop / PC: two columns that fill the screen */
+    @media (min-width: 1024px) {
+      body {
+        background:
+          radial-gradient(900px 600px at 0% 0%, rgba(226, 184, 136, .07), transparent 60%),
+          radial-gradient(800px 600px at 100% 100%, rgba(77, 118, 118, .10), transparent 60%),
+          var(--darkroom);
+        background-attachment: fixed;
+      }
+      .page {
+        max-width: 1320px;
+        padding: 0 clamp(32px, 4vw, 64px);
+        display: grid;
+        grid-template-columns: minmax(380px, 460px) minmax(0, 1fr);
+        column-gap: clamp(40px, 5vw, 88px);
+        align-items: start;
+      }
+      .side {
+        position: sticky; top: 0;
+        max-height: 100vh; overflow-y: auto;
+        padding-bottom: 40px;
+        scrollbar-width: thin; scrollbar-color: var(--slate) transparent;
+      }
+      .topbar { padding-top: 28px; }
+      .hero-logo { width: 140px; margin-top: 18px; }
+      .hero h1 { font-size: 64px; }
+      .content { padding-top: 76px; min-width: 0; }
+      .content > .section:first-of-type { margin-top: 0; }
+      .section-head h2 { font-size: 34px; }
+      .song { padding: 12px 14px 12px 16px; }
+      .song-title { font-size: 17px; }
+      footer.site { grid-template-columns: 1fr; margin-top: 48px; }
+    }
+    @media (min-width: 1500px) {
+      .page { max-width: 1440px; grid-template-columns: 480px minmax(0, 1fr); }
+    }
   </style>
 </head>
 <body>
-  <div id="app">
-    <div class="wrap topbar">
-      <span class="live" id="live" data-state="connecting"><span class="dot"></span><span class="txt">Connecting…</span></span>
-      <button class="btn btn-sm btn-ghost" id="shareBtn" type="button">Share ↗</button>
-    </div>
+  <div id="app" class="page">
+    <aside class="side">
+      <div class="topbar">
+        <span class="live" id="live" data-state="connecting"><span class="dot"></span><span class="txt">Connecting…</span></span>
+        <button class="btn btn-sm btn-ghost" id="shareBtn" type="button">Share ↗</button>
+      </div>
 
-    <header class="wrap hero">
-      <img class="hero-logo" src="assets/ichi-logo.webp" alt="Ichi Coffee Co." width="232" height="285">
-      <p class="label">Live music night</p>
-      <h1 class="display" id="eventName">Ichi Live Sessions</h1>
-      <p class="artist muted" id="artistLine" hidden></p>
-    </header>
+      <header class="hero">
+        <img class="hero-logo" src="assets/ichi-logo.webp" alt="Ichi Coffee Co." width="600" height="737">
+        <p class="label">Live music night</p>
+        <h1 class="display" id="eventName">Ichi Live Sessions</h1>
+        <p class="artist muted" id="artistLine" hidden></p>
+      </header>
 
-    <main class="wrap">
       <div id="closedBanner" class="banner section" hidden>Requests are paused right now. You can still see what’s coming up.</div>
 
       <section id="nowPlaying" class="now card section" hidden aria-live="polite"></section>
@@ -74,7 +118,9 @@
         </div>
         <div class="results" id="results" aria-live="polite"></div>
       </section>
+    </aside>
 
+    <main class="content">
       <section class="section" id="upNextSec" hidden>
         <div class="section-head"><h2 class="display">Up next</h2><span class="label">Confirmed by the singer</span></div>
         <ul class="list" id="upNext"></ul>
