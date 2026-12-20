@@ -73,6 +73,8 @@ Already done in [`js/config.js`](js/config.js) for project `iqcjxcnjbqzdjslaefrh
 ### Updating to a new version
 When the site is updated, run [`supabase/schema.sql`](supabase/schema.sql) again in the Supabase **SQL Editor** (paste all, **Run**). It upgrades the database in place and keeps your requests, song list and settings.
 
+File links carry a version number (`?v=5`) so phones always load the newest files. When you change the code, raise that number everywhere (search for `?v=`).
+
 ---
 
 ## Event-day checklist
