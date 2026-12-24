@@ -1,7 +1,7 @@
 // Organizer → manager messages.
-// startInbox(): manager dashboard. New messages pop up with a chime until "Got it".
+// startInbox(): manager dashboard. New messages appear (silently) until "Got it".
 // startOutbox(): organizer page. Shows sent messages and whether the manager saw them.
-import { el, toast } from './common.js?v=11';
+import { el, toast } from './common.js?v=12';
 
 const SYNC_MS = 8000;              // safety check in case a live message is missed
 const POPUP_MAX_AGE_MS = 12 * 3600e3; // don't pop up messages older than 12 hours
@@ -52,51 +52,14 @@ function messageFeed(sb, onChange) {
 const sorted = (msgs) => [...msgs.values()].sort((a, b) => ts(b.created_at) - ts(a.created_at));
 
 // ---------------------------------------------------------------------
-// Sounds: a soft two-tone chime (three times for urgent)
-// ---------------------------------------------------------------------
-let audioCtx = null;
-function chime(urgent) {
-  try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const repeats = urgent ? 3 : 1;
-    for (let r = 0; r < repeats; r++) {
-      [[880, 0], [1320, 0.16]].forEach(([f, d]) => {
-        const t = audioCtx.currentTime + r * 0.55 + d;
-        const o = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        o.type = 'sine'; o.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(urgent ? 0.5 : 0.3, t + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
-        o.connect(g).connect(audioCtx.destination);
-        o.start(t); o.stop(t + 0.45);
-      });
-    }
-    if (navigator.vibrate) navigator.vibrate(urgent ? [300, 120, 300, 120, 300] : [200]);
-  } catch { /* sound not available */ }
-}
-// Browsers only allow sound after a tap/click on the page: unlock on the first one
-function unlockAudio() {
-  const go = () => {
-    try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch {}
-    window.removeEventListener('pointerdown', go);
-    window.removeEventListener('keydown', go);
-  };
-  window.addEventListener('pointerdown', go);
-  window.addEventListener('keydown', go);
-}
-
-// ---------------------------------------------------------------------
 // Manager inbox
 // ---------------------------------------------------------------------
 export function startInbox(sb, ui) {
   // ui: { popup, meta, body, count, ok, button, list, listDialog, corner }
   // Urgent messages: big pop-up in the middle that must be acknowledged.
   // Normal messages: notification cards in the top-right corner.
-  unlockAudio();
+  // Both arrive silently (no sound).
   const busy = new Set();
-  const shown = new Set();   // messages already announced with a chime
   let current = null;
   let baseTitle = document.title;
   let blink = null;
@@ -114,11 +77,6 @@ export function startInbox(sb, ui) {
     const waiting = unseen();
     ui.button.textContent = waiting.length ? `Messages (${waiting.length} new)` : 'Messages';
     ui.button.classList.toggle('btn-primary', waiting.length > 0);
-
-    // New messages: chime once each
-    let fresh = false, urgent = false;
-    for (const m of waiting) if (!shown.has(m.id)) { shown.add(m.id); fresh = true; urgent = urgent || m.urgent; }
-    if (fresh) chime(urgent);
 
     // Urgent: the big pop-up shows the oldest unseen urgent message
     const urgentWaiting = waiting.filter((m) => m.urgent);

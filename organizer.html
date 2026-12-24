@@ -6,9 +6,9 @@
   <title>Organizer console · Perennial Live Sessions</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#14171B">
-  <link rel="icon" href="assets/pm-favicon.png?v=11">
+  <link rel="icon" href="assets/pm-favicon.png?v=12">
   <link rel="preload" href="fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/app.css?v=11">
+  <link rel="stylesheet" href="css/app.css?v=12">
   <style>
     body { font-size: 15px; }
     .login { max-width: 400px; margin: 10vh auto; padding: 28px; }
@@ -79,7 +79,7 @@
       <main class="grid">
         <div>
           <section class="panel card compose">
-            <div class="section-head"><h2 class="display">Message the manager</h2><span class="label">Pops up on their screen</span></div>
+            <div class="section-head"><h2 class="display">Message the manager</h2><span class="label">Shows on their screen</span></div>
             <div id="missingNote" class="banner" hidden style="margin-bottom:14px">Messages are not set up yet. Run the updated <b>supabase/schema.sql</b> in Supabase, then reload this page.</div>
             <form id="sendForm">
               <div class="field" style="max-width:280px"><label class="label" for="sender">Your name</label><input class="input" id="sender" maxlength="60" placeholder="e.g. Aryan" style="min-height:44px"></div>
@@ -88,7 +88,7 @@
               <textarea class="input" id="body" maxlength="500" placeholder="Type an instruction for the manager…" required></textarea>
               <div class="counter" id="counter">0 / 500</div>
               <div class="compose-foot">
-                <label class="switch" style="padding:0"><input type="checkbox" id="urgent"><span><b>Urgent</b><span>Red pop-up and a louder, repeated chime</span></span></label>
+                <label class="switch" style="padding:0"><input type="checkbox" id="urgent"><span><b>Urgent</b><span>Big red pop-up in the middle of the manager’s screen</span></span></label>
                 <button class="btn btn-primary" type="submit" id="sendBtn">Send to manager</button>
               </div>
             </form>
@@ -112,7 +112,7 @@
     </section>
   </div>
 
-  <script src="vendor/supabase.js?v=11"></script>
-  <script type="module" src="js/organizer.js?v=11"></script>
+  <script src="vendor/supabase.js?v=12"></script>
+  <script type="module" src="js/organizer.js?v=12"></script>
 </body>
 </html>

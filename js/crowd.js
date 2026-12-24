@@ -2,8 +2,8 @@
 import {
   CONFIG, isConfigured, createSupabase, showSetupNotice, createLive, groupRequests,
   guestId, normalizeTitle, el, artwork, eq, toast, debounce, setLiveIndicator, publicUrl,
-} from './common.js?v=11';
-import { searchSongs } from './songsearch.js?v=11';
+} from './common.js?v=12';
+import { searchSongs } from './songsearch.js?v=12';
 
 const $ = (id) => document.getElementById(id);
 const QUEUE_PREVIEW = 25;

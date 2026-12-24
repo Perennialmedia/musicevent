@@ -12,7 +12,7 @@ It runs **free**: the pages are hosted on **GitHub Pages** and the data lives on
 |---|---|---|
 | `index.html` | Guests (from the QR code) | Search songs, browse the song list, request, vote, see *Now playing* / *Up next* / *Most requested* |
 | `dashboard.html` | Manager (password) | Ranked requests, **Singer knows it** / **Play now** / **Skip**, open/close requests, **Song list** pop-up, settings, reset |
-| `organizer.html` | Organizer (own password) | Send instructions that **pop up on the manager’s dashboard** with a chime; see when the manager has read each one; live view of what’s playing |
+| `organizer.html` | Organizer (own password) | Send instructions that **show up on the manager’s dashboard** (silently); see when the manager has read each one; live view of what’s playing |
 | `stage.html` | TV or projector at the venue | Big *Now playing*, *Up next*, top requests and a large QR code |
 | `poster.html` | Print it | A5 table card with the QR code (dark or ink-saver version) |
 
@@ -75,7 +75,7 @@ Already done in [`js/config.js`](js/config.js) for project `iqcjxcnjbqzdjslaefrh
 ### Updating to a new version
 When the site is updated, run [`supabase/schema.sql`](supabase/schema.sql) again in the Supabase **SQL Editor** (paste all, **Run**). It upgrades the database in place and keeps your requests, song list and settings.
 
-File links carry a version number (`?v=11`) so phones always load the newest files. When you change the code, raise that number everywhere (search for `?v=`).
+File links carry a version number (`?v=12`) so phones always load the newest files. When you change the code, raise that number everywhere (search for `?v=`).
 
 ---
 
@@ -91,13 +91,13 @@ File links carry a version number (`?v=11`) so phones always load the newest fil
    * One-time setup: in Supabase, **Authentication → Users → Add user**, email `organizer@perennialfilms.in`, the organizer's own password, tick **Auto confirm user**. (`schema.sql` already gives this account the organizer role.)
    * The organizer login can only send and read messages. It cannot open the dashboard or change requests, the song list or settings.
 2. Tap a quick message (e.g. *Last song in 5 minutes*) or type one, optionally switch on **Urgent**, and press **Send to manager**.
-3. It reaches the manager dashboard at once with a chime:
+3. It reaches the manager dashboard at once (silently, no sound):
    * **Normal:** a notification card in the top-right corner (top of the screen on phones). It does not block anything and stays until the manager taps **Got it ✓**.
-   * **Urgent:** a big pop-up in the middle with a red border and a repeated chime, which must be acknowledged. Several urgent messages queue up (“1 of 2”).
+   * **Urgent:** a big pop-up in the middle with a pulsing red border, which must be acknowledged. Several urgent messages queue up (“1 of 2”).
 4. The manager taps **Got it ✓**; the organizer’s list changes from *Waiting for manager…* to *Seen ✓* with the time.
 5. Messages are staff-only: guests can never read them. **Messages** on the dashboard shows the history; **Clear history** on the organizer page deletes it.
 
-The manager should tap the dashboard once after opening it, because browsers only allow sound after a tap.
+The browser tab title also blinks while messages are waiting.
 
 ## How the manager uses the dashboard
 1. **Requests** (right side) are sorted by votes. Filter by **On setlist** or **Ask the singer**.
