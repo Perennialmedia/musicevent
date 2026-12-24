@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Organizer console · Perennial Live Sessions</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#14171B">
+  <link rel="icon" href="assets/pm-favicon.png?v=8">
+  <link rel="preload" href="fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css?v=8">
+  <style>
+    body { font-size: 15px; }
+    .login { max-width: 400px; margin: 10vh auto; padding: 28px; }
+    .login img { width: 72px; margin-bottom: 18px; }
+    .login h1 { font-size: 40px; margin: 6px 0 18px; }
+
+    .bar { position: sticky; top: 0; z-index: 20; background: rgba(20, 23, 27, .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--slate); }
+    .bar-in { display: flex; align-items: center; gap: 16px; padding: 10px 20px; flex-wrap: wrap; max-width: 1300px; margin: 0 auto; }
+    .bar .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .bar .brand img { width: 46px; }
+    .bar .brand h1 { font-size: 26px; }
+    .bar .spacer { flex: 1; }
+
+    .grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 28px; padding: 22px 20px 60px; max-width: 1300px; margin: 0 auto; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .panel h2 { font-size: 30px; }
+    .compose { padding: 20px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
+    .chips .chip { color: var(--paper); }
+    .compose textarea.input { min-height: 120px; font-size: 18px; }
+    .compose-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+    .compose-foot .btn-primary { min-height: 52px; padding: 0 30px; font-size: 17px; }
+    .counter { font-size: 13px; color: var(--fog); text-align: right; margin-top: 4px; }
+    .sent { margin-top: 26px; }
+
+    .snap { padding: 18px; display: grid; gap: 16px; }
+    .snap .now .t { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 34px; line-height: 1; margin: 8px 0 2px; overflow-wrap: anywhere; }
+    .snap ol { margin: 6px 0 0; padding-left: 22px; display: grid; gap: 4px; }
+    .snap ol li span { color: var(--fog); }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--slate); font-size: 13px; font-weight: 600; }
+    .pill.open { color: var(--ok); border-color: rgba(127, 199, 154, .5); }
+    .pill.closed { color: var(--safelight-text); border-color: var(--safelight-line); }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Login -->
+    <section id="loginView" hidden>
+      <form class="card login" id="loginForm">
+        <img src="assets/pm-logo.svg" alt="Perennial Media">
+        <p class="label">Perennial Media · Organizer</p>
+        <h1 class="display">Organizer console</h1>
+        <input type="text" name="username" autocomplete="username" value="organizer" hidden>
+        <div class="field"><label class="label" for="password">Password</label>
+          <div style="position:relative"><input class="input" id="password" type="password" autocomplete="current-password" required autofocus style="padding-right:76px">
+            <button class="btn btn-sm btn-ghost" id="showPw" type="button" style="position:absolute;right:6px;top:50%;transform:translateY(-50%)">Show</button></div></div>
+        <button class="btn btn-primary btn-block" type="submit" id="loginBtn">Open console</button>
+        <p class="small" id="loginMsg" style="color:var(--danger);min-height:1.4em;margin:12px 0 0"></p>
+      </form>
+    </section>
+
+    <!-- Console -->
+    <section id="mainView" hidden>
+      <header class="bar">
+        <div class="bar-in">
+          <div class="brand">
+            <img src="assets/pm-logo.svg" alt="Perennial Media">
+            <div><p class="label">Organizer · Live at <span id="venueName">Ichi Coffee Co.</span></p><h1 class="display" id="eventName">Perennial Live Sessions</h1></div>
+          </div>
+          <span class="live" id="live" data-state="connecting"><span class="dot"></span><span class="txt">Connecting…</span></span>
+          <div class="spacer"></div>
+          <a class="btn btn-sm" href="dashboard.html" target="_blank" rel="noopener">Manager dashboard ↗</a>
+          <a class="btn btn-sm" href="stage.html" target="_blank" rel="noopener">Stage screen ↗</a>
+          <button class="btn btn-sm btn-ghost" id="signOut" type="button">Sign out</button>
+        </div>
+      </header>
+
+      <main class="grid">
+        <div>
+          <section class="panel card compose">
+            <div class="section-head"><h2 class="display">Message the manager</h2><span class="label">Pops up on their screen</span></div>
+            <div id="missingNote" class="banner" hidden style="margin-bottom:14px">Messages are not set up yet. Run the updated <b>supabase/schema.sql</b> in Supabase, then reload this page.</div>
+            <form id="sendForm">
+              <div class="field" style="max-width:280px"><label class="label" for="sender">Your name</label><input class="input" id="sender" maxlength="60" placeholder="e.g. Aryan" style="min-height:44px"></div>
+              <p class="label" style="margin-top:4px">Quick messages</p>
+              <div class="chips" id="chips"></div>
+              <textarea class="input" id="body" maxlength="500" placeholder="Type an instruction for the manager…" required></textarea>
+              <div class="counter" id="counter">0 / 500</div>
+              <div class="compose-foot">
+                <label class="switch" style="padding:0"><input type="checkbox" id="urgent"><span><b>Urgent</b><span>Red pop-up and a louder, repeated chime</span></span></label>
+                <button class="btn btn-primary" type="submit" id="sendBtn">Send to manager</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel sent">
+            <div class="section-head"><h2 class="display">Sent</h2><button class="btn btn-sm btn-ghost" id="clearBtn" type="button">Clear history</button></div>
+            <ul class="list" id="sentList"></ul>
+          </section>
+        </div>
+
+        <aside class="panel">
+          <div class="section-head"><h2 class="display">Right now</h2><span class="pill" id="openPill">…</span></div>
+          <div class="card snap">
+            <div class="now"><p class="label">Now playing</p><div class="t" id="nowTitle">—</div><div class="muted" id="nowArtist"></div></div>
+            <div><p class="label">Up next</p><ol id="upNext"></ol></div>
+            <div><p class="label">Most requested</p><ol id="topList"></ol></div>
+          </div>
+        </aside>
+      </main>
+    </section>
+  </div>
+
+  <script src="vendor/supabase.js?v=8"></script>
+  <script type="module" src="js/organizer.js?v=8"></script>
+</body>
+</html>

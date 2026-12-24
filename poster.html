@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>QR table card · Perennial Live Sessions</title>
   <meta name="robots" content="noindex">
-  <link rel="icon" href="assets/pm-favicon.png?v=7">
-  <link rel="stylesheet" href="css/app.css?v=7">
+  <link rel="icon" href="assets/pm-favicon.png?v=8">
+  <link rel="stylesheet" href="css/app.css?v=8">
   <style>
     @page { size: A5 portrait; margin: 0; }
     body { display: grid; justify-items: center; gap: 20px; padding: 24px 12px 48px; background: #0C0E10; }
@@ -78,10 +78,10 @@
     </div>
   </article>
 
-  <script src="vendor/supabase.js?v=7"></script>
-  <script src="vendor/qrcode.js?v=7"></script>
+  <script src="vendor/supabase.js?v=8"></script>
+  <script src="vendor/qrcode.js?v=8"></script>
   <script type="module">
-    import { CONFIG, qrSvg, publicUrl } from './js/common.js?v=7';
+    import { CONFIG, qrSvg, publicUrl } from './js/common.js?v=8';
     const url = publicUrl();
     const sheet = document.getElementById('sheet');
     const draw = () => {
@@ -94,7 +94,7 @@
     const site = (CONFIG.AGENCY.website || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
     document.getElementById('site').textContent = `A ${CONFIG.AGENCY.name} experience${site ? ' · ' + site : ''}`;
     // Show the current event name from the database (if reachable)
-    import('./js/common.js?v=7').then(async ({ isConfigured, createSupabase }) => {
+    import('./js/common.js?v=8').then(async ({ isConfigured, createSupabase }) => {
       if (!isConfigured()) return;
       const { data } = await createSupabase().from('event_settings').select('event_name').eq('id', 1).maybeSingle();
       if (data && data.event_name) document.getElementById('eventName').textContent = data.event_name;

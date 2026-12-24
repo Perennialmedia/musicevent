@@ -6,10 +6,10 @@
   <title>Manager dashboard · Perennial Live Sessions</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#14171B">
-  <link rel="icon" href="assets/pm-favicon.png?v=7">
+  <link rel="icon" href="assets/pm-favicon.png?v=8">
   <link rel="preload" href="fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/hanken-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/app.css?v=7">
+  <link rel="stylesheet" href="css/app.css?v=8">
   <style>
     body { font-size: 15px; }
     .login { max-width: 400px; margin: 10vh auto; padding: 28px; }
@@ -75,6 +75,18 @@
     .setlist-items li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--slate); }
     .setlist-items li:last-child { border-bottom: 0; }
     .setlist-items ul { list-style: none; margin: 0; padding: 0; }
+    /* Organizer message pop-up */
+    dialog.msg-pop { width: min(640px, 94vw); padding: 0; border: 2px solid var(--paper); border-radius: 20px; background: var(--darkroom); color: var(--paper); box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+    dialog.msg-pop::backdrop { background: rgba(0, 0, 0, .7); }
+    dialog.msg-pop.urgent { border-color: var(--safelight); animation: urgentGlow 1.2s ease-in-out infinite; }
+    @keyframes urgentGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(212, 95, 58, .55), 0 30px 80px rgba(0, 0, 0, .6); } 50% { box-shadow: 0 0 0 14px rgba(212, 95, 58, 0), 0 30px 80px rgba(0, 0, 0, .6); } }
+    .msg-pop-in { padding: 26px 28px 22px; }
+    .msg-pop .kicker { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .msg-pop .kicker img { width: 34px; }
+    .msg-pop.urgent .label#msgMeta { color: var(--safelight-text); }
+    .msg-body { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: clamp(32px, 5vw, 52px); line-height: 1; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .msg-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; }
+    .msg-foot .btn { min-height: 52px; padding: 0 28px; font-size: 17px; }
     .danger-zone { border: 1px solid rgba(229, 122, 106, .45); border-radius: var(--radius); padding: 16px; margin-top: 12px; }
     .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   </style>
@@ -111,9 +123,10 @@
           <div class="spacer"></div>
           <div class="stats" id="stats"></div>
           <label class="toggle"><input type="checkbox" id="openToggle"> <span id="openLabel">Requests open</span></label>
+          <button class="btn btn-sm" id="inboxBtn" type="button">Messages</button>
           <button class="btn btn-sm btn-paper" id="songListBtn" type="button">Song list</button>
-          <a class="btn btn-sm" href="stage.html" target="_blank" rel="noopener">Stage screen ↗</a>
-          <a class="btn btn-sm" href="poster.html" target="_blank" rel="noopener">QR poster ↗</a>
+          <a class="btn btn-sm" href="stage.html" target="_blank" rel="noopener">Stage ↗</a>
+          <a class="btn btn-sm" href="poster.html" target="_blank" rel="noopener">Poster ↗</a>
           <button class="btn btn-sm" id="settingsBtn" type="button">Settings</button>
           <button class="btn btn-sm btn-ghost" id="signOut" type="button">Sign out</button>
         </div>
@@ -184,6 +197,24 @@
     </aside>
   </div>
 
+  <!-- Organizer message pop-up -->
+  <dialog class="msg-pop" id="msgPop" aria-labelledby="msgBody">
+    <div class="msg-pop-in">
+      <div class="kicker"><img src="assets/pm-logo.svg" alt=""><p class="label" id="msgMeta">Message from the organizer</p></div>
+      <div class="msg-body" id="msgBody"></div>
+      <div class="msg-foot"><span class="muted small" id="msgCount"></span><button class="btn btn-primary" id="msgOk" type="button">Got it ✓</button></div>
+    </div>
+  </dialog>
+
+  <!-- All messages -->
+  <dialog class="sheet" id="inboxDialog" aria-labelledby="inboxTitle">
+    <div class="sheet-head">
+      <div><p class="label">From the organizer</p><h2 class="display" id="inboxTitle">Messages</h2></div>
+      <button class="btn btn-sm" type="button" onclick="this.closest('dialog').close()">Close</button>
+    </div>
+    <div class="sheet-body"><ul class="list" id="inboxList"></ul></div>
+  </dialog>
+
   <!-- Song list pop-up -->
   <dialog class="sheet" id="songListDialog" aria-labelledby="slTitle" style="width:min(720px,100vw)">
     <div class="sheet-head">
@@ -226,7 +257,7 @@
     </div>
   </dialog>
 
-  <script src="vendor/supabase.js?v=7"></script>
-  <script type="module" src="js/dashboard.js?v=7"></script>
+  <script src="vendor/supabase.js?v=8"></script>
+  <script type="module" src="js/dashboard.js?v=8"></script>
 </body>
 </html>

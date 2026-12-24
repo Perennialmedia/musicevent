@@ -2,7 +2,7 @@
 // Free, no account or API key, works straight from the browser,
 // and has strong Bollywood / Indian catalogue coverage with country=IN.
 // Docs: https://performance-partners.apple.com/search-api
-import { CONFIG, cleanTitle, normalizeTitle } from './common.js?v=7';
+import { CONFIG, cleanTitle, normalizeTitle } from './common.js?v=8';
 
 const ENDPOINT = 'https://itunes.apple.com/search';
 const cache = new Map();

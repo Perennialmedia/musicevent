@@ -529,13 +529,39 @@ grant execute on function public.event_stats()                             to au
 grant execute on function public.reset_event()                             to authenticated;
 
 -- ---------------------------------------------------------------------
+-- 7b. Messages from the organizer to the manager (staff only, never guests)
+-- ---------------------------------------------------------------------
+create table if not exists public.messages (
+  id         uuid primary key default gen_random_uuid(),
+  body       text not null check (char_length(body) between 1 and 500),
+  sender     text check (char_length(sender) <= 60),
+  urgent     boolean not null default false,
+  created_at timestamptz not null default now(),
+  seen_at    timestamptz                       -- set when the manager taps "Got it"
+);
+create index if not exists messages_created_idx on public.messages (created_at desc);
+alter table public.messages enable row level security;
+
+drop policy if exists "staff read messages"   on public.messages;
+drop policy if exists "staff send messages"   on public.messages;
+drop policy if exists "staff update messages" on public.messages;
+drop policy if exists "staff delete messages" on public.messages;
+create policy "staff read messages"   on public.messages for select to authenticated using (public.is_manager());
+create policy "staff send messages"   on public.messages for insert to authenticated with check (public.is_manager());
+create policy "staff update messages" on public.messages for update to authenticated using (public.is_manager()) with check (public.is_manager());
+create policy "staff delete messages" on public.messages for delete to authenticated using (public.is_manager());
+
+revoke all on public.messages from anon;
+grant select, insert, update, delete on public.messages to authenticated;
+
+-- ---------------------------------------------------------------------
 -- 8. Live updates: send changes on these tables to every open screen
 -- ---------------------------------------------------------------------
 do $$
 declare t text;
 begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
-    foreach t in array array['requests', 'event_settings', 'setlist'] loop
+    foreach t in array array['requests', 'event_settings', 'setlist', 'messages'] loop
       if not exists (select 1 from pg_publication_tables
                       where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t) then
         execute format('alter publication supabase_realtime add table public.%I', t);

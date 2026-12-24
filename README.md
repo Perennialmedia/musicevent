@@ -12,6 +12,7 @@ It runs **free**: the pages are hosted on **GitHub Pages** and the data lives on
 |---|---|---|
 | `index.html` | Guests (from the QR code) | Search songs, browse the song list, request, vote, see *Now playing* / *Up next* / *Most requested* |
 | `dashboard.html` | Manager (password) | Ranked requests, **Singer knows it** / **Play now** / **Skip**, open/close requests, **Song list** pop-up, settings, reset |
+| `organizer.html` | Organizer (password) | Send instructions that **pop up on the manager’s dashboard** with a chime; see when the manager has read each one; live view of what’s playing |
 | `stage.html` | TV or projector at the venue | Big *Now playing*, *Up next*, top requests and a large QR code |
 | `poster.html` | Print it | A5 table card with the QR code (dark or ink-saver version) |
 
@@ -74,7 +75,7 @@ Already done in [`js/config.js`](js/config.js) for project `iqcjxcnjbqzdjslaefrh
 ### Updating to a new version
 When the site is updated, run [`supabase/schema.sql`](supabase/schema.sql) again in the Supabase **SQL Editor** (paste all, **Run**). It upgrades the database in place and keeps your requests, song list and settings.
 
-File links carry a version number (`?v=7`) so phones always load the newest files. When you change the code, raise that number everywhere (search for `?v=`).
+File links carry a version number (`?v=8`) so phones always load the newest files. When you change the code, raise that number everywhere (search for `?v=`).
 
 ---
 
@@ -84,6 +85,15 @@ File links carry a version number (`?v=7`) so phones always load the newest file
 - [ ] Keep the dashboard on a charged tablet or laptop, with a **backup mobile hotspot**.
 - [ ] Turn off auto-lock on the stage-screen device (the page also asks the screen to stay awake).
 - [ ] Toggle **Requests open / paused** on the dashboard during breaks or the last song.
+
+## Organizer messages
+1. Open `…/organizer.html` and sign in (same password as the manager unless you set `ORGANIZER_EMAIL` in `js/config.js`).
+2. Tap a quick message (e.g. *Last song in 5 minutes*) or type one, optionally switch on **Urgent**, and press **Send to manager**.
+3. It pops up on the manager dashboard at once with a chime (urgent: red border and a repeated chime). Several messages queue up (“1 of 2”).
+4. The manager taps **Got it ✓**; the organizer’s list changes from *Waiting for manager…* to *Seen ✓* with the time.
+5. Messages are staff-only: guests can never read them. **Messages** on the dashboard shows the history; **Clear history** on the organizer page deletes it.
+
+The manager should tap the dashboard once after opening it, because browsers only allow sound after a tap.
 
 ## How the manager uses the dashboard
 1. **Requests** (right side) are sorted by votes. Filter by **On setlist** or **Ask the singer**.

@@ -272,6 +272,14 @@ dialog.sheet[open] { display: flex; flex-direction: column; }
 .switch b { display: block; font-weight: 600; }
 .switch span { display: block; color: var(--fog); font-size: 14px; }
 
+/* ---------- Organizer messages ---------- */
+.msg-row { padding: 12px 14px; border: 1px solid var(--slate); border-radius: var(--radius); background: var(--panel); list-style: none; }
+.msg-row.urgent { border-color: var(--safelight-line); }
+.msg-row-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.msg-row-body { margin: 8px 0 0; font-size: 17px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.badge.seen { color: var(--ok); border-color: rgba(127, 199, 154, .5); }
+.badge.waiting { color: var(--safelight-text); border-color: var(--safelight-line); }
+
 /* ---------- Toast ---------- */
 .toasts { position: fixed; left: 0; right: 0; bottom: max(16px, env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 8px; pointer-events: none; z-index: 100; padding: 0 16px; }
 .toast {

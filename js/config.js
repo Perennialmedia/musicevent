@@ -13,6 +13,12 @@ export const CONFIG = {
   // this exact email; no email is ever sent to it).
   MANAGER_EMAIL: 'manager@perennialfilms.in',
 
+  // The organizer console (organizer.html) signs in with this account.
+  // Leave empty to use the manager's account and password. To give organizers
+  // their own password: create the user in Supabase, add its email to the
+  // managers table, and put the email here.
+  ORGANIZER_EMAIL: '',
+
   // The public link guests open (used for the QR code and Share button).
   // Leave empty to use the address the site is served from.
   PUBLIC_URL: '',

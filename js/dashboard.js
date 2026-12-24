@@ -2,8 +2,9 @@
 import {
   CONFIG, isConfigured, createSupabase, showSetupNotice, createLive, groupRequests,
   el, eq, toast, debounce, setLiveIndicator, timeAgo, keepAwake, normalizeTitle, artwork,
-} from './common.js?v=7';
-import { searchSongs } from './songsearch.js?v=7';
+} from './common.js?v=8';
+import { searchSongs } from './songsearch.js?v=8';
+import { startInbox } from './messages.js?v=8';
 
 const $ = (id) => document.getElementById(id);
 
@@ -16,6 +17,7 @@ if (!isConfigured()) {
 function start() {
   const sb = createSupabase({ persistSession: true });
   let live = null;
+  let inbox = null;
   let filter = 'all';
   const lastVotes = new Map();
   const busy = new Set();
@@ -37,6 +39,7 @@ function start() {
 
   function showLogin(message = '') {
     if (live) { live.stop(); live = null; }
+    if (inbox) { inbox.stop(); inbox = null; }
     $('dashView').hidden = true;
     $('loginView').hidden = false;
     $('loginMsg').textContent = message;
@@ -78,6 +81,10 @@ function start() {
     $('dashView').hidden = false;
     $('venueName').textContent = CONFIG.CLIENT.name;
     keepAwake();
+    inbox = startInbox(sb, {
+      popup: $('msgPop'), meta: $('msgMeta'), body: $('msgBody'), count: $('msgCount'), ok: $('msgOk'),
+      button: $('inboxBtn'), list: $('inboxList'), listDialog: $('inboxDialog'),
+    });
     live = createLive(sb, {
       withSetlist: true,
       onChange: (s) => { render(s); refreshStatsSoon(); },
