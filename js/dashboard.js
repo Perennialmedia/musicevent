@@ -2,9 +2,9 @@
 import {
   CONFIG, isConfigured, createSupabase, showSetupNotice, createLive, groupRequests,
   el, eq, toast, debounce, setLiveIndicator, timeAgo, keepAwake, normalizeTitle, artwork,
-} from './common.js?v=9';
-import { searchSongs } from './songsearch.js?v=9';
-import { startInbox } from './messages.js?v=9';
+} from './common.js?v=11';
+import { searchSongs } from './songsearch.js?v=11';
+import { startInbox } from './messages.js?v=11';
 
 const $ = (id) => document.getElementById(id);
 
@@ -83,7 +83,7 @@ function start() {
     keepAwake();
     inbox = startInbox(sb, {
       popup: $('msgPop'), meta: $('msgMeta'), body: $('msgBody'), count: $('msgCount'), ok: $('msgOk'),
-      button: $('inboxBtn'), list: $('inboxList'), listDialog: $('inboxDialog'),
+      button: $('inboxBtn'), list: $('inboxList'), listDialog: $('inboxDialog'), corner: $('msgCorner'),
     });
     live = createLive(sb, {
       withSetlist: true,
@@ -163,7 +163,8 @@ function start() {
     $('eventName').textContent = s.event_name || 'Perennial Live Sessions';
     $('songListBtn').textContent = `Song list (${(state.setlist || []).length})`;
     $('openToggle').checked = !!s.requests_open;
-    $('openLabel').textContent = s.requests_open ? 'Requests open' : 'Requests paused';
+    $('openLabel').textContent = s.requests_open ? 'Requests on' : 'Requests off';
+    $('openLabel').title = s.requests_open ? 'Requests are open' : 'Requests are paused';
 
     // Now playing
     const now = g.playing[0];

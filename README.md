@@ -75,7 +75,7 @@ Already done in [`js/config.js`](js/config.js) for project `iqcjxcnjbqzdjslaefrh
 ### Updating to a new version
 When the site is updated, run [`supabase/schema.sql`](supabase/schema.sql) again in the Supabase **SQL Editor** (paste all, **Run**). It upgrades the database in place and keeps your requests, song list and settings.
 
-File links carry a version number (`?v=9`) so phones always load the newest files. When you change the code, raise that number everywhere (search for `?v=`).
+File links carry a version number (`?v=11`) so phones always load the newest files. When you change the code, raise that number everywhere (search for `?v=`).
 
 ---
 
@@ -91,7 +91,9 @@ File links carry a version number (`?v=9`) so phones always load the newest file
    * One-time setup: in Supabase, **Authentication → Users → Add user**, email `organizer@perennialfilms.in`, the organizer's own password, tick **Auto confirm user**. (`schema.sql` already gives this account the organizer role.)
    * The organizer login can only send and read messages. It cannot open the dashboard or change requests, the song list or settings.
 2. Tap a quick message (e.g. *Last song in 5 minutes*) or type one, optionally switch on **Urgent**, and press **Send to manager**.
-3. It pops up on the manager dashboard at once with a chime (urgent: red border and a repeated chime). Several messages queue up (“1 of 2”).
+3. It reaches the manager dashboard at once with a chime:
+   * **Normal:** a notification card in the top-right corner (top of the screen on phones). It does not block anything and stays until the manager taps **Got it ✓**.
+   * **Urgent:** a big pop-up in the middle with a red border and a repeated chime, which must be acknowledged. Several urgent messages queue up (“1 of 2”).
 4. The manager taps **Got it ✓**; the organizer’s list changes from *Waiting for manager…* to *Seen ✓* with the time.
 5. Messages are staff-only: guests can never read them. **Messages** on the dashboard shows the history; **Clear history** on the organizer page deletes it.
 

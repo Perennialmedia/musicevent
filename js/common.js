@@ -1,5 +1,5 @@
 // Shared helpers for every page: Supabase client, live data, small DOM utilities.
-import { CONFIG } from './config.js?v=9';
+import { CONFIG } from './config.js?v=11';
 
 export { CONFIG };
 

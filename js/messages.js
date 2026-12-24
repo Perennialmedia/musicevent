@@ -1,7 +1,7 @@
 // Organizer → manager messages.
 // startInbox(): manager dashboard. New messages pop up with a chime until "Got it".
 // startOutbox(): organizer page. Shows sent messages and whether the manager saw them.
-import { el, toast } from './common.js?v=9';
+import { el, toast } from './common.js?v=11';
 
 const SYNC_MS = 8000;              // safety check in case a live message is missed
 const POPUP_MAX_AGE_MS = 12 * 3600e3; // don't pop up messages older than 12 hours
@@ -91,8 +91,11 @@ function unlockAudio() {
 // Manager inbox
 // ---------------------------------------------------------------------
 export function startInbox(sb, ui) {
-  // ui: { popup, meta, body, count, ok, button, list, listDialog }
+  // ui: { popup, meta, body, count, ok, button, list, listDialog, corner }
+  // Urgent messages: big pop-up in the middle that must be acknowledged.
+  // Normal messages: notification cards in the top-right corner.
   unlockAudio();
+  const busy = new Set();
   const shown = new Set();   // messages already announced with a chime
   let current = null;
   let baseTitle = document.title;
@@ -117,14 +120,18 @@ export function startInbox(sb, ui) {
     for (const m of waiting) if (!shown.has(m.id)) { shown.add(m.id); fresh = true; urgent = urgent || m.urgent; }
     if (fresh) chime(urgent);
 
-    // Pop-up shows the oldest unseen message
-    const next = waiting[0];
+    // Urgent: the big pop-up shows the oldest unseen urgent message
+    const urgentWaiting = waiting.filter((m) => m.urgent);
+    const next = urgentWaiting[0];
     if (next) {
-      if (!current || current.id !== next.id || !ui.popup.open) showPopup(next, waiting.length);
-      else ui.count.textContent = waiting.length > 1 ? `1 of ${waiting.length}` : '';
+      if (!current || current.id !== next.id || !ui.popup.open) showPopup(next, urgentWaiting.length);
+      else ui.count.textContent = urgentWaiting.length > 1 ? `1 of ${urgentWaiting.length}` : '';
     } else if (ui.popup.open) {
       ui.popup.close(); current = null;
     }
+
+    // Normal: corner notifications
+    renderCorner(waiting.filter((m) => !m.urgent));
     titleBlink(waiting.length);
     if (ui.listDialog.open) renderList();
   }
@@ -146,17 +153,60 @@ export function startInbox(sb, ui) {
     blink = setInterval(() => { on = !on; document.title = on ? `🔔 (${n}) New message` : baseTitle; }, 1000);
   }
 
-  async function acknowledge() {
-    if (!current) return;
-    const m = current;
-    ui.ok.disabled = true;
+  const MAX_CARDS = 3;
+  function renderCorner(list) {
+    const box = ui.corner;
+    const visible = list.slice(0, MAX_CARDS);
+    const keep = new Set(visible.map((m) => m.id));
+    // remove cards that were acknowledged
+    for (const card of [...box.querySelectorAll('.note')]) if (!keep.has(card.dataset.id)) card.remove();
+    // add new cards (newest at the top)
+    let added = false;
+    for (const m of visible) {
+      if (box.querySelector(`.note[data-id="${CSS.escape(m.id)}"]`)) continue;
+      added = true;
+      const btn = el('button', { class: 'btn btn-sm btn-paper', type: 'button', onclick: () => acknowledge(m, btn) }, 'Got it ✓');
+      const card = el('div', { class: 'note', role: 'alert', dataset: { id: m.id } },
+        el('div', { class: 'note-head' },
+          el('img', { src: 'assets/pm-logo.svg', alt: '' }),
+          el('span', { class: 'label' }, `${m.sender || 'Organizer'} · ${timeOf(m.created_at)}`)),
+        el('p', { class: 'note-body' }, m.body),
+        el('div', { class: 'note-foot' }, btn));
+      box.prepend(card);
+    }
+    let more = box.querySelector('.note-more');
+    const extra = list.length - visible.length;
+    if (extra > 0) {
+      if (!more) { more = el('button', { class: 'note-more', type: 'button', onclick: () => ui.button.click() }); box.append(more); }
+      more.textContent = `+${extra} more message${extra === 1 ? '' : 's'}`;
+    } else if (more) more.remove();
+    box.hidden = !list.length;
+    // Show above any open window, but only re-raise it when a new card arrives
+    // (re-showing replays the slide-in animation)
+    try {
+      const open = box.matches(':popover-open');
+      if (list.length && box.showPopover && (!open || added)) { if (open) box.hidePopover(); box.showPopover(); }
+      else if (!list.length && open) box.hidePopover();
+    } catch { /* popover not supported: the corner is a normal fixed element */ }
+  }
+
+  async function acknowledge(m, btn) {
+    if (!m || busy.has(m.id)) return;
+    busy.add(m.id);
+    if (btn) btn.disabled = true;
     const seen = new Date().toISOString();
     const { error } = await sb.from('messages').update({ seen_at: seen }).eq('id', m.id);
-    ui.ok.disabled = false;
+    busy.delete(m.id);
+    if (btn) btn.disabled = false;
     if (error) { toast('Could not mark it as seen. Check your internet.', { error: true }); return; }
     feed.set({ ...m, seen_at: seen });
   }
-  ui.ok.addEventListener('click', acknowledge);
+  ui.ok.addEventListener('click', async () => {
+    if (!current) return;
+    ui.ok.disabled = true;
+    await acknowledge(current);
+    ui.ok.disabled = false;
+  });
   ui.popup.addEventListener('cancel', (e) => e.preventDefault()); // must tap "Got it"
 
   function renderList() {
@@ -174,7 +224,7 @@ export function startInbox(sb, ui) {
 
   const feed = messageFeed(sb, render);
   return {
-    stop() { feed.stop(); clearInterval(blink); document.title = baseTitle; if (ui.popup.open) ui.popup.close(); },
+    stop() { feed.stop(); clearInterval(blink); document.title = baseTitle; if (ui.popup.open) ui.popup.close(); ui.corner.replaceChildren(); ui.corner.hidden = true; },
     setTitle(t) { baseTitle = t; },
   };
 }

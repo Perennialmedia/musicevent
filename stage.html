@@ -6,9 +6,9 @@
   <title>Stage screen · Perennial Live Sessions</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#14171B">
-  <link rel="icon" href="assets/pm-favicon.png?v=9">
+  <link rel="icon" href="assets/pm-favicon.png?v=11">
   <link rel="preload" href="fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/app.css?v=9">
+  <link rel="stylesheet" href="css/app.css?v=11">
   <style>
     html, body { height: 100%; overflow: hidden; }
     body { font-size: clamp(14px, 1.25vw, 26px); cursor: default; }
@@ -57,6 +57,48 @@
     .foot .credit .label { font-size: 1.3vh; }
     .fs { position: fixed; right: 2vw; bottom: 2vh; opacity: .0; transition: opacity .3s; }
     body:hover .fs { opacity: .9; }
+
+    /* Phones and portrait tablets: stack everything and scroll */
+    @media (max-width: 820px), (orientation: portrait) and (max-width: 1100px) {
+      html, body { height: auto; overflow: auto; }
+      body { font-size: 15px; }
+      .stage { height: auto; min-height: 100vh; padding: 16px; gap: 18px; }
+      .top { flex-wrap: wrap; gap: 12px; }
+      .top img { height: 46px; }
+      .top h1 { font-size: 34px; }
+      .top .who { font-size: 16px; margin-top: 4px; }
+      .top .presents { font-size: 11px; margin-bottom: 4px; }
+      .top .right { margin-left: 0; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .top .venue { font-size: 14px; padding: 6px 12px 6px 8px; gap: 8px; }
+      .top .venue img { height: 24px; }
+      .top .live { font-size: 12px; }
+      .main { grid-template-columns: 1fr; gap: 18px; }
+      .left, .right { gap: 18px; }
+      .now { padding: 18px; }
+      .now .label { font-size: 12px; gap: 8px; }
+      .now .label .eq { height: 14px; }
+      .now .t { font-size: 44px; margin: 10px 0 4px; }
+      .now.idle .t { font-size: 40px; }
+      .now .a { font-size: 17px; }
+      .h2 { font-size: 26px; margin-bottom: 10px; }
+      .rows { gap: 8px; }
+      .rows li { grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; padding: 10px 12px; border-radius: 12px; }
+      .rows .n { font-size: 22px; }
+      .rows .t { font-size: 16px; }
+      .rows .a { font-size: 13px; }
+      .rows .v { font-size: 24px; }
+      .rows .v small { font-size: 10px; }
+      .rows .empty { font-size: 14px; }
+      .qr { grid-template-columns: 116px minmax(0, 1fr); gap: 14px; padding: 14px; }
+      .qr svg { width: 116px; height: 116px; border-radius: 8px; }
+      .qr .big { font-size: 28px; }
+      .qr .url { font-size: 12px; }
+      .foot { flex-wrap: wrap; font-size: 12px; gap: 10px; }
+      .foot .credit img { height: 28px; }
+      .foot .credit .who { font-size: 18px; }
+      .foot .credit .label { font-size: 10px; }
+      .fs { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -101,8 +143,8 @@
   </div>
   <button class="btn btn-sm fs" id="fsBtn" type="button">Full screen</button>
 
-  <script src="vendor/supabase.js?v=9"></script>
-  <script src="vendor/qrcode.js?v=9"></script>
-  <script type="module" src="js/stage.js?v=9"></script>
+  <script src="vendor/supabase.js?v=11"></script>
+  <script src="vendor/qrcode.js?v=11"></script>
+  <script type="module" src="js/stage.js?v=11"></script>
 </body>
 </html>

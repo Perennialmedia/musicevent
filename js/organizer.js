@@ -2,8 +2,8 @@
 import {
   CONFIG, isConfigured, createSupabase, showSetupNotice, createLive, groupRequests,
   el, toast, setLiveIndicator,
-} from './common.js?v=9';
-import { startOutbox } from './messages.js?v=9';
+} from './common.js?v=11';
+import { startOutbox } from './messages.js?v=11';
 
 const $ = (id) => document.getElementById(id);
 

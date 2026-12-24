@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>QR table card · Perennial Live Sessions</title>
   <meta name="robots" content="noindex">
-  <link rel="icon" href="assets/pm-favicon.png?v=9">
-  <link rel="stylesheet" href="css/app.css?v=9">
+  <link rel="icon" href="assets/pm-favicon.png?v=11">
+  <link rel="stylesheet" href="css/app.css?v=11">
   <style>
     @page { size: A5 portrait; margin: 0; }
     body { display: grid; justify-items: center; gap: 20px; padding: 24px 12px 48px; background: #0C0E10; }
@@ -37,6 +37,8 @@
     .sheet.light .pm-dark { display: none; }
     .sheet:not(.light) .pm-light { display: none; }
     .sheet .site { font-size: 3mm; color: var(--sub); margin-top: 2mm; }
+    /* On small screens, shrink the preview to fit (printing is not affected) */
+    @media screen { .sheet { zoom: var(--fit, 1); } }
     @media print {
       body { padding: 0; background: none; display: block; }
       .controls { display: none; }
@@ -78,11 +80,18 @@
     </div>
   </article>
 
-  <script src="vendor/supabase.js?v=9"></script>
-  <script src="vendor/qrcode.js?v=9"></script>
+  <script src="vendor/supabase.js?v=11"></script>
+  <script src="vendor/qrcode.js?v=11"></script>
   <script type="module">
-    import { CONFIG, qrSvg, publicUrl } from './js/common.js?v=9';
+    import { CONFIG, qrSvg, publicUrl } from './js/common.js?v=11';
     const url = publicUrl();
+    const fit = () => {
+      const s = document.getElementById('sheet');
+      s.style.setProperty('--fit', 1);
+      const w = s.getBoundingClientRect().width;
+      s.style.setProperty('--fit', Math.min(1, (document.documentElement.clientWidth - 24) / w).toFixed(3));
+    };
+    fit(); window.addEventListener('resize', fit);
     const sheet = document.getElementById('sheet');
     const draw = () => {
       const light = sheet.classList.contains('light');
@@ -94,7 +103,7 @@
     const site = (CONFIG.AGENCY.website || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
     document.getElementById('site').textContent = `A ${CONFIG.AGENCY.name} experience${site ? ' · ' + site : ''}`;
     // Show the current event name from the database (if reachable)
-    import('./js/common.js?v=9').then(async ({ isConfigured, createSupabase }) => {
+    import('./js/common.js?v=11').then(async ({ isConfigured, createSupabase }) => {
       if (!isConfigured()) return;
       const { data } = await createSupabase().from('event_settings').select('event_name').eq('id', 1).maybeSingle();
       if (data && data.event_name) document.getElementById('eventName').textContent = data.event_name;
