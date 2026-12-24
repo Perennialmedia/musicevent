@@ -2,8 +2,8 @@
 import {
   CONFIG, isConfigured, createSupabase, showSetupNotice, createLive, groupRequests,
   el, toast, setLiveIndicator,
-} from './common.js?v=8';
-import { startOutbox } from './messages.js?v=8';
+} from './common.js?v=9';
+import { startOutbox } from './messages.js?v=9';
 
 const $ = (id) => document.getElementById(id);
 
@@ -30,7 +30,8 @@ function start() {
   async function boot() {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) return showLogin();
-    const { data: ok, error } = await sb.rpc('am_i_manager');
+    let { data: ok, error } = await sb.rpc('am_i_staff');
+    if (error && error.code === 'PGRST202') ({ data: ok, error } = await sb.rpc('am_i_manager')); // database not upgraded yet
     if (error || !ok) {
       if (!error) await sb.auth.signOut();
       return showLogin(error ? 'Could not check your access. Check your internet and try again.' : 'This login is not set up as staff yet (see README).');
@@ -49,7 +50,12 @@ function start() {
   $('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     $('loginBtn').disabled = true;
-    const { error } = await sb.auth.signInWithPassword({ email: CONFIG.ORGANIZER_EMAIL || CONFIG.MANAGER_EMAIL, password: $('password').value });
+    const password = $('password').value;
+    // The organizer's own password, or the manager's as a backup
+    let { error } = await sb.auth.signInWithPassword({ email: CONFIG.ORGANIZER_EMAIL || CONFIG.MANAGER_EMAIL, password });
+    if (error && CONFIG.ORGANIZER_EMAIL && /invalid/i.test(error.message || '')) {
+      ({ error } = await sb.auth.signInWithPassword({ email: CONFIG.MANAGER_EMAIL, password }));
+    }
     $('loginBtn').disabled = false;
     if (error) {
       $('loginMsg').textContent = /invalid/i.test(error.message || '') ? 'Wrong password. Try again.' : (error.message || 'Could not sign in.');

@@ -1,7 +1,7 @@
 // Organizer → manager messages.
 // startInbox(): manager dashboard. New messages pop up with a chime until "Got it".
 // startOutbox(): organizer page. Shows sent messages and whether the manager saw them.
-import { el, toast } from './common.js?v=8';
+import { el, toast } from './common.js?v=9';
 
 const SYNC_MS = 8000;              // safety check in case a live message is missed
 const POPUP_MAX_AGE_MS = 12 * 3600e3; // don't pop up messages older than 12 hours

@@ -12,7 +12,7 @@ It runs **free**: the pages are hosted on **GitHub Pages** and the data lives on
 |---|---|---|
 | `index.html` | Guests (from the QR code) | Search songs, browse the song list, request, vote, see *Now playing* / *Up next* / *Most requested* |
 | `dashboard.html` | Manager (password) | Ranked requests, **Singer knows it** / **Play now** / **Skip**, open/close requests, **Song list** pop-up, settings, reset |
-| `organizer.html` | Organizer (password) | Send instructions that **pop up on the manager’s dashboard** with a chime; see when the manager has read each one; live view of what’s playing |
+| `organizer.html` | Organizer (own password) | Send instructions that **pop up on the manager’s dashboard** with a chime; see when the manager has read each one; live view of what’s playing |
 | `stage.html` | TV or projector at the venue | Big *Now playing*, *Up next*, top requests and a large QR code |
 | `poster.html` | Print it | A5 table card with the QR code (dark or ink-saver version) |
 
@@ -75,7 +75,7 @@ Already done in [`js/config.js`](js/config.js) for project `iqcjxcnjbqzdjslaefrh
 ### Updating to a new version
 When the site is updated, run [`supabase/schema.sql`](supabase/schema.sql) again in the Supabase **SQL Editor** (paste all, **Run**). It upgrades the database in place and keeps your requests, song list and settings.
 
-File links carry a version number (`?v=8`) so phones always load the newest files. When you change the code, raise that number everywhere (search for `?v=`).
+File links carry a version number (`?v=9`) so phones always load the newest files. When you change the code, raise that number everywhere (search for `?v=`).
 
 ---
 
@@ -87,7 +87,9 @@ File links carry a version number (`?v=8`) so phones always load the newest file
 - [ ] Toggle **Requests open / paused** on the dashboard during breaks or the last song.
 
 ## Organizer messages
-1. Open `…/organizer.html` and sign in (same password as the manager unless you set `ORGANIZER_EMAIL` in `js/config.js`).
+1. Open `…/organizer.html` and sign in with the **organizer password** (the manager's password also works there as a backup).
+   * One-time setup: in Supabase, **Authentication → Users → Add user**, email `organizer@perennialfilms.in`, the organizer's own password, tick **Auto confirm user**. (`schema.sql` already gives this account the organizer role.)
+   * The organizer login can only send and read messages. It cannot open the dashboard or change requests, the song list or settings.
 2. Tap a quick message (e.g. *Last song in 5 minutes*) or type one, optionally switch on **Urgent**, and press **Send to manager**.
 3. It pops up on the manager dashboard at once with a chime (urgent: red border and a repeated chime). Several messages queue up (“1 of 2”).
 4. The manager taps **Got it ✓**; the organizer’s list changes from *Waiting for manager…* to *Seen ✓* with the time.

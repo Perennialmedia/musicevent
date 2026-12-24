@@ -110,10 +110,14 @@ create table if not exists public.votes (
 );
 create index if not exists votes_guest_idx on public.votes (guest_id);
 
--- Email addresses allowed to use the manager dashboard
+-- Staff logins. role 'manager' runs the dashboard; role 'organizer' can only
+-- send and read organizer messages.
 create table if not exists public.managers (
   email text primary key
 );
+alter table public.managers add column if not exists role text not null default 'manager';
+alter table public.managers drop constraint if exists managers_role_check;
+alter table public.managers add constraint managers_role_check check (role in ('manager', 'organizer'));
 
 -- ---------------------------------------------------------------------
 -- 3. Keep "on_setlist" correct
@@ -201,6 +205,22 @@ create trigger setlist_sync
 -- 4. Who is a manager?
 -- ---------------------------------------------------------------------
 create or replace function public.is_manager()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false) = false
+     and exists (
+       select 1 from managers m
+        where lower(m.email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+          and m.role = 'manager'
+     );
+$$;
+
+-- Any staff login: the manager or an organizer
+create or replace function public.is_staff()
 returns boolean
 language sql
 stable
@@ -424,6 +444,14 @@ security definer
 set search_path = public
 as $$ select public.is_manager(); $$;
 
+create or replace function public.am_i_staff()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$ select public.is_staff(); $$;
+
 -- Change a song's status. Only one song can be "playing" at a time.
 create or replace function public.set_request_status(p_request uuid, p_status text)
 returns void
@@ -524,6 +552,7 @@ grant execute on function public.unvote(uuid, uuid)                        to an
 grant execute on function public.my_votes(uuid)                            to anon, authenticated;
 grant execute on function public.guest_status(uuid)                        to anon, authenticated;
 grant execute on function public.am_i_manager()                            to anon, authenticated;
+grant execute on function public.am_i_staff()                              to anon, authenticated;
 grant execute on function public.set_request_status(uuid, text)            to authenticated;
 grant execute on function public.event_stats()                             to authenticated;
 grant execute on function public.reset_event()                             to authenticated;
@@ -546,10 +575,10 @@ drop policy if exists "staff read messages"   on public.messages;
 drop policy if exists "staff send messages"   on public.messages;
 drop policy if exists "staff update messages" on public.messages;
 drop policy if exists "staff delete messages" on public.messages;
-create policy "staff read messages"   on public.messages for select to authenticated using (public.is_manager());
-create policy "staff send messages"   on public.messages for insert to authenticated with check (public.is_manager());
-create policy "staff update messages" on public.messages for update to authenticated using (public.is_manager()) with check (public.is_manager());
-create policy "staff delete messages" on public.messages for delete to authenticated using (public.is_manager());
+create policy "staff read messages"   on public.messages for select to authenticated using (public.is_staff());
+create policy "staff send messages"   on public.messages for insert to authenticated with check (public.is_staff());
+create policy "staff update messages" on public.messages for update to authenticated using (public.is_staff()) with check (public.is_staff());
+create policy "staff delete messages" on public.messages for delete to authenticated using (public.is_staff());
 
 revoke all on public.messages from anon;
 grant select, insert, update, delete on public.messages to authenticated;
@@ -576,3 +605,8 @@ end $$;
 --    user with this exact email under Authentication → Users.
 -- ---------------------------------------------------------------------
 insert into public.managers (email) values ('manager@perennialfilms.in') on conflict do nothing;
+
+-- The organizer account (ORGANIZER_EMAIL in js/config.js). Create a user with
+-- this exact email under Authentication → Users and give it its own password.
+insert into public.managers (email, role) values ('organizer@perennialfilms.in', 'organizer')
+  on conflict (email) do update set role = 'organizer';

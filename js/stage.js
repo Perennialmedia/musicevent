@@ -2,7 +2,7 @@
 import {
   CONFIG, isConfigured, createSupabase, showSetupNotice, createLive, groupRequests,
   el, eq, setLiveIndicator, keepAwake, qrSvg, publicUrl, agencyCredit,
-} from './common.js?v=8';
+} from './common.js?v=9';
 
 const $ = (id) => document.getElementById(id);
 
