@@ -2,7 +2,7 @@
 // Free, no account or API key, works straight from the browser,
 // and has strong Bollywood / Indian catalogue coverage with country=IN.
 // Docs: https://performance-partners.apple.com/search-api
-import { CONFIG, cleanTitle, normalizeTitle } from './common.js?v=12';
+import { CONFIG, cleanTitle, normalizeTitle } from './common.js?v=13';
 
 const ENDPOINT = 'https://itunes.apple.com/search';
 const cache = new Map();
@@ -22,14 +22,26 @@ export async function searchSongs(term, { limit = 15, signal } = {}) {
   });
   const url = `${ENDPOINT}?${params}`;
 
+  // Apple allows about 20 searches a minute per internet address. At a busy
+  // venue every phone on the Wi-Fi shares one address, so if Apple refuses
+  // (HTTP 403/429/5xx), wait a moment and try again: up to 3 tries.
+  const wait = (ms) => new Promise((r, j) => {
+    const t = setTimeout(r, ms);
+    if (signal) signal.addEventListener('abort', () => { clearTimeout(t); j(new DOMException('Aborted', 'AbortError')); }, { once: true });
+  });
   let data;
-  try {
-    const res = await fetch(url, { signal });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    data = await res.json();
-  } catch (err) {
-    if (err.name === 'AbortError') throw err;
-    data = await jsonp(url, signal); // fallback for browsers that block the request
+  for (let attempt = 0; attempt < 3; attempt++) {
+    let res;
+    try {
+      res = await fetch(url, { signal });
+    } catch (err) {
+      if (err.name === 'AbortError') throw err;
+      data = await jsonp(url, signal); // the browser blocked the request itself: use the JSONP fallback
+      break;
+    }
+    if (res.ok) { data = await res.json(); break; }
+    if (attempt === 2) throw new Error('Song search unavailable (HTTP ' + res.status + ')');
+    await wait(1200 + attempt * 1300);
   }
 
   const seen = new Set();

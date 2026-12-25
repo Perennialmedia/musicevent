@@ -2,8 +2,8 @@
 import {
   CONFIG, isConfigured, createSupabase, showSetupNotice, createLive, groupRequests,
   guestId, normalizeTitle, el, artwork, eq, toast, debounce, setLiveIndicator, publicUrl,
-} from './common.js?v=12';
-import { searchSongs } from './songsearch.js?v=12';
+} from './common.js?v=13';
+import { searchSongs } from './songsearch.js?v=13';
 
 const $ = (id) => document.getElementById(id);
 const QUEUE_PREVIEW = 25;
@@ -160,7 +160,8 @@ function start() {
 
   const runSearch = debounce(async (term) => {
     if (search.controller) search.controller.abort();
-    if (term.length < 2 || setlistOnly()) { search.catalog = []; search.loading = false; render(live.state); return; }
+    // Song list matches show from 2 letters; Apple is only asked from 3 letters, after typing pauses
+    if (term.length < 3 || setlistOnly()) { search.catalog = []; search.loading = false; render(live.state); return; }
     const controller = new AbortController();
     search.controller = controller;
     search.loading = true; search.error = false; render(live.state);
@@ -174,7 +175,7 @@ function start() {
     }
     search.loading = false;
     render(live.state);
-  }, 400);
+  }, 650);
 
   q.addEventListener('input', () => {
     search.term = q.value.trim();

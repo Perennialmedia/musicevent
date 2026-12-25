@@ -2,9 +2,9 @@
 import {
   CONFIG, isConfigured, createSupabase, showSetupNotice, createLive, groupRequests,
   el, eq, toast, debounce, setLiveIndicator, timeAgo, keepAwake, normalizeTitle, artwork,
-} from './common.js?v=12';
-import { searchSongs } from './songsearch.js?v=12';
-import { startInbox } from './messages.js?v=12';
+} from './common.js?v=13';
+import { searchSongs } from './songsearch.js?v=13';
+import { startInbox } from './messages.js?v=13';
 
 const $ = (id) => document.getElementById(id);
 
